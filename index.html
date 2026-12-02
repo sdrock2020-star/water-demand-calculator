@@ -34,9 +34,13 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
 .filter-group { margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
 .filter-group label { font-size: 0.85rem; font-weight: 600; width: 130px; }
 .filter-group select { flex: 1; padding: 5px; border-radius: 5px; border: 1px solid var(--border); font-size: 0.85rem; }
-#clear-all-btn { width: 100%; background-color: #ef4444; color: #ffffff; border: none; border-radius: 6px; padding: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 0.2s ease, transform 0.1s ease; }
+.filter-btn-group { display: flex; gap: 10px; margin-top: 10px; }
+#clear-all-btn { flex: 1; background-color: #ef4444; color: #ffffff; border: none; border-radius: 6px; padding: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background-color 0.2s ease, transform 0.1s ease; }
 #clear-all-btn:hover { background-color: #dc2626; }
 #clear-all-btn:active { transform: scale(0.98); }
+#submit-btn { flex: 1; background-color: #10b981; color: #ffffff; border: none; border-radius: 6px; padding: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background-color 0.2s ease, transform 0.1s ease; }
+#submit-btn:hover { background-color: #059669; }
+#submit-btn:active { transform: scale(0.98); }
 .budget-overview h4 { margin: 15px 0 5px 0; font-size: 0.95rem; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
 .budget-overview ul { list-style: none; font-size: 0.85rem; }
 .budget-overview li { display: flex; justify-content: space-between; padding: 3px 0; }
@@ -263,7 +267,10 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
       <div class="filter-group"><label>Cluster</label><select id="cluster-select" disabled></select></div>
       <div class="filter-group"><label>Micro-watershed</label><select id="msw-select" disabled></select></div>
       <div class="filter-group"><label>Year</label><select><option>2023-2024</option></select></div>
-      <button id="clear-all-btn" type="button"><i class="fa-solid fa-rotate-left"></i> Clear All</button>
+      <div class="filter-btn-group">
+        <button id="clear-all-btn" type="button"><i class="fa-solid fa-rotate-left"></i> Clear All</button>
+        <button id="submit-btn" type="button"><i class="fa-solid fa-check"></i> Submit</button>
+      </div>
     </div>
 
     <div class="card budget-overview" style="margin-top:15px;">
@@ -1274,7 +1281,7 @@ function saveTransferData() {
 let lastMonthlySupply = Array(12).fill(0);
 let lastMonthlyDemand = Array(12).fill(0);
 
-function updateRWHSection(selectedMws) {
+function updateRWHSection(selectedMws, loadClusterData = false) {
   const calendarMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   let rain_mm = Array(12).fill(0);
   let rain_m3 = Array(12).fill(0);
@@ -1286,7 +1293,7 @@ function updateRWHSection(selectedMws) {
     rain_m3 = RWH_BACKEND_DATA.rainfall_m3[selectedMws];
     runoff_m3 = RWH_BACKEND_DATA.runoff_m3[selectedMws];
     net_supp_m3 = RWH_BACKEND_DATA.net_supply_m3[selectedMws];
-  } else if (document.getElementById('district-select').value === "Nayagarh" && document.getElementById('cluster-select').value === "Odagaon") {
+  } else if (loadClusterData && document.getElementById('district-select').value === "Nayagarh" && document.getElementById('cluster-select').value === "Odagaon") {
     for (let i = 0; i < 12; i++) {
       let sumMm = 0, count = 0, sumRain = 0, sumRun = 0, sumNet = 0;
       for (let m in RWH_BACKEND_DATA.rainfall_m3) {
@@ -1418,22 +1425,26 @@ function updateSurfaceWaterUI(mwsName) {
     document.getElementById('s-pond').value = 0;
     document.getElementById('s-res').value = 0;
     document.getElementById('s-riv').value = 0;
-    if (charts && charts.surfTrend) {
+    
+if (charts && charts.surfTrend) {
       charts.surfTrend.data.datasets[0].data = Array(12).fill(0);
       charts.surfTrend.update();
     }
   }
-}
+} // <-- End of updateSurfaceWaterUI
 
-function updateGroundWaterUI(mwsName) {
-  let gwInfo = gwStorageBackend[mwsName];
+// --- START OF NEW ADDITION ---
+function updateGroundWaterUI(mwsName, loadClusterData = false) {
   const calendarMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  let gwInfo = gwStorageBackend[mwsName];
   let monthlyArr = Array(12).fill(0);
+  const dS = document.getElementById('district-select');
+  const cS = document.getElementById('cluster-select');
 
   if (gwInfo) {
     document.getElementById('g-dug').value = Math.round(gwInfo.annual_m3);
     monthlyArr = calendarMonths.map(m => gwInfo.monthly[m] || 0);
-  } else if (dS.value === "Nayagarh" && cS.value === "Odagaon" && !mwsName) {
+  } else if (loadClusterData && dS.value === "Nayagarh" && cS.value === "Odagaon" && !mwsName) {
     let totalGW = Object.values(gwStorageBackend).reduce((sum, item) => sum + item.annual_m3, 0);
     document.getElementById('g-dug').value = Math.round(totalGW);
     calendarMonths.forEach((m, idx) => {
@@ -1471,191 +1482,223 @@ const geoData = {
           "Saradapur": { pop: 6143, ls: { c: 175, s: 131, p: 137, pig: 24 }, crops: { "Kharif_Paddy": 480, "Kharif_Blackgram": 0, "Kharif_Maize": 0, "Rabi_Blackgram": 78, "Rabi_Greengram": 176, "Rabi_Mustard": 0, "Rabi_Maize": 0, "Rabi_Sugarcane": 0, "Rabi_Vegetables": 28, "Summer_Vegetables": 11 } },
           "Dhusuma": { pop: 1474, ls: { c: 306, s: 19, p: 150, pig: 0 }, crops: { "Kharif_Paddy": 340, "Kharif_Blackgram": 0, "Kharif_Maize": 29, "Rabi_Blackgram": 0, "Rabi_Greengram": 104, "Rabi_Mustard": 0, "Rabi_Maize": 16, "Rabi_Sugarcane": 20, "Rabi_Vegetables": 48, "Summer_Vegetables": 18 } },
           "Badagarada": { pop: 9852, ls: { c: 895, s: 617, p: 780, pig: 0 }, crops: { "Kharif_Paddy": 380, "Kharif_Blackgram": 0, "Kharif_Maize": 15, "Rabi_Blackgram": 0, "Rabi_Greengram": 54, "Rabi_Mustard": 0, "Rabi_Maize": 40, "Rabi_Sugarcane": 97, "Rabi_Vegetables": 92, "Summer_Vegetables": 21 } }
-        }
-      },
-      "Daspalla": {
-        file: "Daspalla.json",
-        msws: {
-          "kuradhinisia": { code: "0407010304140202", pop: 492, ls: { c: 85, s: 72, p: 150, pig: 0 }, crops: { "Kharif_Paddy": 62, "Kharif_Blackgram": 6, "Rabi_Greengram": 3, "Rabi_Vegetables": 3 } },
-          "pemparada": { code: "0407010304130202", pop: 264, ls: { c: 250, s: 300, p: 500, pig: 0 }, crops: { "Kharif_Paddy": 105.8, "Kharif_Blackgram": 10, "Rabi_Greengram": 5, "Rabi_Vegetables": 5 } },
-          "durgaprasad": { code: "0407010304130201", pop: 242, ls: { c: 210, s: 250, p: 400, pig: 0 }, crops: { "Kharif_Paddy": 120.9, "Kharif_Blackgram": 15, "Rabi_Greengram": 0, "Rabi_Vegetables": 8 } },
-          "Kumbhikela": { code: "0407010304140104", pop: 385, ls: { c: 246, s: 268, p: 335, pig: 0 }, crops: { "Kharif_Paddy": 231.8, "Kharif_Blackgram": 50, "Rabi_Greengram": 0, "Rabi_Vegetables": 0 } },
-          "sirisira": { code: "0407010304140201", pop: 183, ls: { c: 96, s: 232, p: 240, pig: 0 }, crops: { "Kharif_Paddy": 40, "Kharif_Blackgram": 5, "Rabi_Greengram": 0, "Rabi_Vegetables": 0 } },
-          "kurudangi": { code: "0407010304150201", pop: 494, ls: { c: 312, s: 210, p: 280, pig: 0 }, crops: { "Kharif_Paddy": 125.5, "Kharif_Blackgram": 15, "Rabi_Greengram": 0, "Rabi_Vegetables": 0 } },
-          "sundarkumpa": { code: "0407010304160201", pop: 1090, ls: { c: 364, s: 275, p: 620, pig: 0 }, crops: { "Kharif_Paddy": 119, "Kharif_Blackgram": 30, "Rabi_Greengram": 20, "Rabi_Vegetables": 5 } },
-          "padhanpada": { code: "0407010304140102", pop: 502, ls: { c: 621, s: 503, p: 611, pig: 0 }, crops: { "Kharif_Paddy": 145.9, "Kharif_Blackgram": 70, "Rabi_Greengram": 0, "Rabi_Vegetables": 0 } },
-          "Bani": { code: "0407010304140103", pop: 2185, ls: { c: 149, s: 150, p: 200, pig: 0 }, crops: { "Kharif_Paddy": 180, "Kharif_Blackgram": 40, "Rabi_Greengram": 10, "Rabi_Vegetables": 15 } },
-          "Chadheyapalli": { code: "0407010304160102", pop: 2760, ls: { c: 133, s: 120, p: 250, pig: 0 }, crops: { "Kharif_Paddy": 185, "Kharif_Blackgram": 40, "Rabi_Greengram": 17, "Rabi_Vegetables": 9 } },
-          "gunduribadi": { code: "0407010304070203", pop: 454, ls: { c: 454, s: 353, p: 468, pig: 0 }, crops: { "Kharif_Paddy": 122.5, "Kharif_Blackgram": 25, "Rabi_Greengram": 0, "Rabi_Vegetables": 0 } },
-          "kujamendhi": { code: "0407010304080204", pop: 244, ls: { c: 63, s: 75, p: 150, pig: 0 }, crops: { "Kharif_Paddy": 75, "Kharif_Blackgram": 10, "Rabi_Greengram": 5, "Rabi_Vegetables": 3 } },
-          "duda": { code: "0407010304150202", pop: 792, ls: { c: 260, s: 250, p: 435, pig: 0 }, crops: { "Kharif_Paddy": 229, "Kharif_Blackgram": 25, "Rabi_Greengram": 10, "Rabi_Vegetables": 10 } },
-          "baijhari": { code: "0407010304160202", pop: 241, ls: { c: 308, s: 335, p: 432, pig: 0 }, crops: { "Kharif_Paddy": 115, "Kharif_Blackgram": 12, "Rabi_Greengram": 2, "Rabi_Vegetables": 8 } },
-          "hanumanta": { code: "0407010304170202", pop: 885, ls: { c: 432, s: 247, p: 341, pig: 0 }, crops: { "Kharif_Paddy": 145.8, "Kharif_Blackgram": 35, "Rabi_Greengram": 0, "Rabi_Vegetables": 45 } }
+          }
+        },
+        "Daspalla": {
+          file: "Daspalla.json",
+          msws: {
+            "kuradhinisia": { code: "0407010304140202", pop: 492, ls: { c: 85, s: 72, p: 150, pig: 0 }, crops: { "Kharif_Paddy": 62, "Kharif_Blackgram": 6, "Rabi_Greengram": 3, "Rabi_Vegetables": 3 } },
+            "pemparada": { code: "0407010304130202", pop: 264, ls: { c: 250, s: 300, p: 500, pig: 0 }, crops: { "Kharif_Paddy": 105.8, "Kharif_Blackgram": 10, "Rabi_Greengram": 5, "Rabi_Vegetables": 5 } },
+            "durgaprasad": { code: "0407010304130201", pop: 242, ls: { c: 210, s: 250, p: 400, pig: 0 }, crops: { "Kharif_Paddy": 120.9, "Kharif_Blackgram": 15, "Rabi_Greengram": 0, "Rabi_Vegetables": 8 } },
+            "Kumbhikela": { code: "0407010304140104", pop: 385, ls: { c: 246, s: 268, p: 335, pig: 0 }, crops: { "Kharif_Paddy": 231.8, "Kharif_Blackgram": 50, "Rabi_Greengram": 0, "Rabi_Vegetables": 0 } },
+            "sirisira": { code: "0407010304140201", pop: 183, ls: { c: 96, s: 232, p: 240, pig: 0 }, crops: { "Kharif_Paddy": 40, "Kharif_Blackgram": 5, "Rabi_Greengram": 0, "Rabi_Vegetables": 0 } },
+            "kurudangi": { code: "0407010304150201", pop: 494, ls: { c: 312, s: 210, p: 280, pig: 0 }, crops: { "Kharif_Paddy": 125.5, "Kharif_Blackgram": 15, "Rabi_Greengram": 0, "Rabi_Vegetables": 0 } },
+            "sundarkumpa": { code: "0407010304160201", pop: 1090, ls: { c: 364, s: 275, p: 620, pig: 0 }, crops: { "Kharif_Paddy": 119, "Kharif_Blackgram": 30, "Rabi_Greengram": 20, "Rabi_Vegetables": 5 } },
+            "padhanpada": { code: "0407010304140102", pop: 502, ls: { c: 621, s: 503, p: 611, pig: 0 }, crops: { "Kharif_Paddy": 145.9, "Kharif_Blackgram": 70, "Rabi_Greengram": 0, "Rabi_Vegetables": 0 } },
+            "Bani": { code: "0407010304140103", pop: 2185, ls: { c: 149, s: 150, p: 200, pig: 0 }, crops: { "Kharif_Paddy": 180, "Kharif_Blackgram": 40, "Rabi_Greengram": 10, "Rabi_Vegetables": 15 } },
+            "Chadheyapalli": { code: "0407010304160102", pop: 2760, ls: { c: 133, s: 120, p: 250, pig: 0 }, crops: { "Kharif_Paddy": 185, "Kharif_Blackgram": 40, "Rabi_Greengram": 17, "Rabi_Vegetables": 9 } },
+            "gunduribadi": { code: "0407010304070203", pop: 454, ls: { c: 454, s: 353, p: 468, pig: 0 }, crops: { "Kharif_Paddy": 122.5, "Kharif_Blackgram": 25, "Rabi_Greengram": 0, "Rabi_Vegetables": 0 } },
+            "kujamendhi": { code: "0407010304080204", pop: 244, ls: { c: 63, s: 75, p: 150, pig: 0 }, crops: { "Kharif_Paddy": 75, "Kharif_Blackgram": 10, "Rabi_Greengram": 5, "Rabi_Vegetables": 3 } },
+            "duda": { code: "0407010304150202", pop: 792, ls: { c: 260, s: 250, p: 435, pig: 0 }, crops: { "Kharif_Paddy": 229, "Kharif_Blackgram": 25, "Rabi_Greengram": 10, "Rabi_Vegetables": 10 } },
+            "baijhari": { code: "0407010304160202", pop: 241, ls: { c: 308, s: 335, p: 432, pig: 0 }, crops: { "Kharif_Paddy": 115, "Kharif_Blackgram": 12, "Rabi_Greengram": 2, "Rabi_Vegetables": 8 } },
+            "hanumanta": { code: "0407010304170202", pop: 885, ls: { c: 432, s: 247, p: 341, pig: 0 }, crops: { "Kharif_Paddy": 145.8, "Kharif_Blackgram": 35, "Rabi_Greengram": 0, "Rabi_Vegetables": 45 } }
+          }
         }
       }
-    }
-  }
-};
-
-function getClusterTotals(district, cluster) {
-  let msws = geoData[district].clusters[cluster].msws;
-  let totals = {
-    pop: 0,
-    ls: { c: 0, s: 0, p: 0, pig: 0 },
-    crops: {
-      "Kharif_Paddy": 0, "Kharif_Blackgram": 0, "Kharif_Maize": 0,
-      "Rabi_Blackgram": 0, "Rabi_Greengram": 0, "Rabi_Mustard": 0,
-      "Rabi_Maize": 0, "Rabi_Sugarcane": 0, "Rabi_Vegetables": 0,
-      "Summer_Vegetables": 0
     }
   };
-  for (let key in msws) {
-    let m = msws[key];
-    totals.pop += m.pop || 0;
-    totals.ls.c += m.ls?.c || 0;
-    totals.ls.s += m.ls?.s || 0;
-    totals.ls.p += m.ls?.p || 0;
-    totals.ls.pig += m.ls?.pig || 0;
-    if (m.crops) {
-      for (let cKey in totals.crops) {
-        totals.crops[cKey] += m.crops[cKey] || 0;
+
+  function getClusterTotals(district, cluster) {
+    let msws = geoData[district].clusters[cluster].msws;
+    let totals = {
+      pop: 0,
+      ls: { c: 0, s: 0, p: 0, pig: 0 },
+      crops: {
+        "Kharif_Paddy": 0, "Kharif_Blackgram": 0, "Kharif_Maize": 0,
+        "Rabi_Blackgram": 0, "Rabi_Greengram": 0, "Rabi_Mustard": 0,
+        "Rabi_Maize": 0, "Rabi_Sugarcane": 0, "Rabi_Vegetables": 0,
+        "Summer_Vegetables": 0
+      }
+    };
+    for (let key in msws) {
+      let m = msws[key];
+      totals.pop += m.pop || 0;
+      totals.ls.c += m.ls?.c || 0;
+      totals.ls.s += m.ls?.s || 0;
+      totals.ls.p += m.ls?.p || 0;
+      totals.ls.pig += m.ls?.pig || 0;
+      if (m.crops) {
+        for (let cKey in totals.crops) {
+          totals.crops[cKey] += m.crops[cKey] || 0;
+        }
+      }
+    }
+    return totals;
+  }
+
+  const map = L.map('map').setView([20.1226, 85.1051], 9);
+
+  const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap contributors'
+  }).addTo(map); 
+
+  const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Esri (Environmental Systems Research Institute)'
+  });
+
+  const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+      maxZoom: 17,
+      attribution: 'Map data: © OpenStreetMap contributors'
+  });
+
+  const baseMaps = {
+      "OpenStreetMap View": osmLayer,
+      "Satellite View": satelliteLayer,
+      "Topographic View": topoLayer
+  };
+
+  let geoLayer = null, districtLayer = null;
+  const overlayMaps = {};
+  const layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'topright' }).addTo(map);
+
+  let waterbodiesLayer = null;
+  let mcdLayer = null;
+
+  // robust GeometryCollection processor
+  function processGeometry(geom) {
+    if (!geom) return;
+    if (geom.type === "GeometryCollection" && geom.geometries) {
+      geom.geometries.forEach(g => processGeometry(g));
+    } else if (geom.coordinates) {
+      let c = geom.coordinates;
+      if (geom.type === "Point") {
+        convert(c);
+      } else if (geom.type === "LineString" || geom.type === "MultiPoint") {
+        c.forEach(pt => convert(pt));
+      } else if (geom.type === "Polygon" || geom.type === "MultiLineString") {
+        c.forEach(r => { if(Array.isArray(r)) r.forEach(pt => convert(pt)); });
+      } else if (geom.type === "MultiPolygon") {
+        c.forEach(p => { if(Array.isArray(p)) p.forEach(r => { if(Array.isArray(r)) r.forEach(pt => convert(pt)); }); });
       }
     }
   }
-  return totals;
-}
 
-const map = L.map('map').setView([20.1226, 85.1051], 9);
-
-const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '© OpenStreetMap contributors'
-}).addTo(map); 
-
-const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 19,
-    attribution: 'Esri (Environmental Systems Research Institute)'
-});
-
-const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-    maxZoom: 17,
-    attribution: 'Map data: © OpenStreetMap contributors'
-});
-
-const baseMaps = {
-    "OpenStreetMap View": osmLayer,
-    "Satellite View": satelliteLayer,
-    "Topographic View": topoLayer
-};
-
-let geoLayer = null, districtLayer = null;
-const overlayMaps = {};
-const layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'topright' }).addTo(map);
-
-let waterbodiesLayer = null;
-let mcdLayer = null;
-
-// robust GeometryCollection processor
-function processGeometry(geom) {
-  if (!geom) return;
-  if (geom.type === "GeometryCollection" && geom.geometries) {
-    geom.geometries.forEach(g => processGeometry(g));
-  } else if (geom.coordinates) {
-    let c = geom.coordinates;
-    if (geom.type === "Point") {
-      convert(c);
-    } else if (geom.type === "LineString" || geom.type === "MultiPoint") {
-      c.forEach(pt => convert(pt));
-    } else if (geom.type === "Polygon" || geom.type === "MultiLineString") {
-      c.forEach(r => { if(Array.isArray(r)) r.forEach(pt => convert(pt)); });
-    } else if (geom.type === "MultiPolygon") {
-      c.forEach(p => { if(Array.isArray(p)) p.forEach(r => { if(Array.isArray(r)) r.forEach(pt => convert(pt)); }); });
+  function processCoords(f) {
+    if (f && f.geometry) {
+      processGeometry(f.geometry);
+    } else if (f && f.type === "GeometryCollection") {
+      processGeometry(f);
     }
   }
-}
 
-function processCoords(f) {
-  if (f && f.geometry) {
-    processGeometry(f.geometry);
-  } else if (f && f.type === "GeometryCollection") {
-    processGeometry(f);
+  function convert(pt) {
+    if (pt && pt.length >= 2 && pt[0] > 180) {
+      let out = proj4("EPSG:32645", "EPSG:4326", [pt[0], pt[1]]);
+      pt[0] = out[0];
+      pt[1] = out[1];
+    }
   }
-}
 
-function convert(pt) {
-  if (pt && pt.length >= 2 && pt[0] > 180) {
-    let out = proj4("EPSG:32645", "EPSG:4326", [pt[0], pt[1]]);
-    pt[0] = out[0];
-    pt[1] = out[1];
-  }
-}
+  // Fetch and load the waterbodies GeoJSON in the background
+  fetch('Waterbodies_updated.json')
+    .then(response => response.json())
+    .then(data => {
+      if (data.features) data.features.forEach(f => processCoords(f));
+      waterbodiesLayer = L.geoJSON(data, {
+        style: { color: '#1e3a8a', weight: 1.8, fillColor: '#1d4ed8', fillOpacity: 0.85 },
+        onEachFeature: function(feature, layer) {
+          let id = feature.properties ? (feature.properties.id_fid || feature.properties.FID || "N/A") : "N/A";
+          layer.bindPopup("<b>Pond / Lake ID:</b> " + id);
+        }
+      });
+      layerControl.addOverlay(waterbodiesLayer, "Ponds / Lakes");
+    })
+    .catch(err => console.error("Could not load Waterbodies_updated.json", err));
 
-// Fetch and load the waterbodies GeoJSON in the background
-fetch('Waterbodies_updated.json')
-  .then(response => response.json())
-  .then(data => {
-    if (data.features) data.features.forEach(f => processCoords(f));
-    waterbodiesLayer = L.geoJSON(data, {
-      style: { color: '#1e3a8a', weight: 1.8, fillColor: '#1d4ed8', fillOpacity: 0.85 },
-      onEachFeature: function(feature, layer) {
-        let id = feature.properties ? (feature.properties.id_fid || feature.properties.FID || "N/A") : "N/A";
-        layer.bindPopup("<b>Pond / Lake ID:</b> " + id);
+  // Fetch and load the Check Dams / Reservoirs / MCD GeoJSON in the background
+  fetch('Odogaon_MCD.json')
+    .then(response => {
+      if (!response.ok) throw new Error("Odogaon_MCD.json not found or network error");
+      return response.json();
+    })
+    .then(data => {
+      // Handle GeometryCollection at root level or standard FeatureCollection
+      if (data.type === "GeometryCollection") {
+        processCoords(data);
+        // Wrap it so Leaflet handles it as a standard feature
+        data = { type: "FeatureCollection", features: [{ type: "Feature", properties: { Name: "MCD Structure" }, geometry: data }] };
+      } else if (data.features) {
+        data.features.forEach(f => processCoords(f));
       }
-    });
-    layerControl.addOverlay(waterbodiesLayer, "Ponds / Lakes");
-  })
-  .catch(err => console.error("Could not load Waterbodies_updated.json", err));
 
-// Fetch and load the Check Dams / Reservoirs / MCD GeoJSON in the background
-fetch('Odogaon_MCD.json')
-  .then(response => {
-    if (!response.ok) throw new Error("Odogaon_MCD.json not found or network error");
-    return response.json();
-  })
-  .then(data => {
-    // Handle GeometryCollection at root level or standard FeatureCollection
-    if (data.type === "GeometryCollection") {
-      processCoords(data);
-      // Wrap it so Leaflet handles it as a standard feature
-      data = { type: "FeatureCollection", features: [{ type: "Feature", properties: { Name: "MCD Structure" }, geometry: data }] };
-    } else if (data.features) {
-      data.features.forEach(f => processCoords(f));
-    }
-
-    mcdLayer = L.geoJSON(data, {
-      style: function(feature) {
-        return { color: '#0284c7', weight: 1.5, fillColor: '#38bdf8', fillOpacity: 0.8 };
-      },
-      onEachFeature: function(feature, layer) {
-        let id = feature.properties ? (feature.properties.id_fid || feature.properties.FID || feature.properties.Name || "N/A") : "N/A";
-        layer.bindPopup("<b>Reservoir / Check Dam ID:</b> " + id);
+      mcdLayer = L.geoJSON(data, {
+        style: function(feature) {
+          return { color: '#0284c7', weight: 1.5, fillColor: '#38bdf8', fillOpacity: 0.8 };
+        },
+        onEachFeature: function(feature, layer) {
+          let id = feature.properties ? (feature.properties.id_fid || feature.properties.FID || feature.properties.Name || "N/A") : "N/A";
+          layer.bindPopup("<b>Reservoir / Check Dam ID:</b> " + id);
+        }
+      });
+      
+      // Add to layer control right under Waterbodies
+      layerControl.addOverlay(mcdLayer, "Reservoir / Check Dam / MCD");
+      
+      // If a cluster is already selected when this finishes loading, add it to the map immediately
+      let clusterSelect = document.getElementById('cluster-select');
+      if (clusterSelect && clusterSelect.value) {
+          mcdLayer.addTo(map);
       }
-    });
-    
-    // Add to layer control right under Waterbodies
-    layerControl.addOverlay(mcdLayer, "Reservoir / Check Dam / MCD");
-    
-    // If a cluster is already selected when this finishes loading, add it to the map immediately
-    let clusterSelect = document.getElementById('cluster-select');
-    if (clusterSelect && clusterSelect.value) {
-        mcdLayer.addTo(map);
-    }
-  })
-  .catch(err => console.error("Could not load Odogaon_MCD.json. Please check if the file name is exact.", err));
+    })
+    .catch(err => console.error("Could not load Odogaon_MCD.json. Please check if the file name is exact.", err));
 
 
-const dS = document.getElementById('district-select'),
-      cS = document.getElementById('cluster-select'),
-      mS = document.getElementById('msw-select');
+  const dS = document.getElementById('district-select'),
+        cS = document.getElementById('cluster-select'),
+        mS = document.getElementById('msw-select');
 
-for (let d in geoData) dS.add(new Option(d, d));
+  for (let d in geoData) dS.add(new Option(d, d));
+
+  // Helper: resets all dashboard data/charts/tables while keeping the map view intact
+function clearDataFieldsOnly() {
+  isDataSubmitted=false;
+  customCropAreas = {};
+  const cropFilter = document.getElementById('crop-season-filter');
+  if (cropFilter) cropFilter.value = "All";
+
+  document.querySelectorAll('.calc-input').forEach(input => { input.value = 0; });
+
+  isMonthWiseIndustrial = false;
+  industrialMonthlyData = { heavy: Array(12).fill(0), light: Array(12).fill(0) };
+  document.getElementById('ind-1').value = 0;
+  document.getElementById('ind-2').value = 0;
+  document.getElementById('ind-header-label').innerText = "Demand / month (m³)";
+
+  isMonthWiseTransfer = false;
+  transferMonthlyData = { source1: Array(12).fill(0), source2: Array(12).fill(0) };
+  document.getElementById('t-s1').value = 0;
+  document.getElementById('t-s2').value = 0;
+  document.getElementById('trans-header-label').innerText = "Volume / month (m³)";
+
+  updateSurfaceWaterUI("");
+  updateGroundWaterUI("");
+  if (charts && charts.overviewTrend) {
+    charts.overviewTrend.data.datasets[0].data = Array(12).fill(0);
+    charts.overviewTrend.data.datasets[1].data = Array(12).fill(0);
+    charts.overviewTrend.update();
+  }
+  calculate();
+  updateRWHSection("");
+}
 
 dS.onchange = function() {
   cS.innerHTML = '<option value="">Select Cluster</option>';
   mS.innerHTML = '';
   cS.disabled = !this.value; mS.disabled = true;
+  clearDataFieldsOnly();
   
-  // FIXED: Also remove from layerControl to prevent duplicates in the map menu
   if (districtLayer) { map.removeLayer(districtLayer); layerControl.removeLayer(districtLayer); }
   if (geoLayer) { map.removeLayer(geoLayer); layerControl.removeLayer(geoLayer); }
   if (mcdLayer && map.hasLayer(mcdLayer)) map.removeLayer(mcdLayer);
@@ -1675,62 +1718,37 @@ dS.onchange = function() {
 cS.onchange = function() {
   mS.innerHTML = '<option value="">All Micro-watersheds</option>';
   mS.disabled = !this.value;
+  clearDataFieldsOnly();
   
-  // If they unselect a cluster, hide the layers
   if (!this.value) {
     if (waterbodiesLayer && map.hasLayer(waterbodiesLayer)) map.removeLayer(waterbodiesLayer);
     if (mcdLayer && map.hasLayer(mcdLayer)) map.removeLayer(mcdLayer);
     if (geoLayer) map.removeLayer(geoLayer);
+    document.getElementById('map-name').innerText = "Project Map View";
     return; 
   }
   
-  // Show layers when a cluster is selected
   if (waterbodiesLayer && !map.hasLayer(waterbodiesLayer)) waterbodiesLayer.addTo(map);
   if (mcdLayer && !map.hasLayer(mcdLayer)) mcdLayer.addTo(map);
 
   let clusterName = this.value;
   let cluster = geoData[dS.value].clusters[clusterName];
   for (let m in cluster.msws) mS.add(new Option(m, m));
+  document.getElementById('map-name').innerText = "Cluster Overview: " + clusterName + " (Click Submit to load data)";
+
   fetch(cluster.file).then(r => r.json()).then(data => {
     data.features.forEach(f => processCoords(f));
     plotMap(data);
     if (geoLayer) map.flyToBounds(geoLayer.getBounds(), { duration: 1.2 });
   });
-  
-  let totals = getClusterTotals(dS.value, clusterName);
-  document.getElementById('map-name').innerText = "Cluster Overview: " + clusterName;
-  document.getElementById('pop-urban').value = 0;
-  document.getElementById('pop-rural').value = totals.pop;
-  document.getElementById('l-cattle').value = totals.ls.c;
-  document.getElementById('l-sheep').value = totals.ls.s;
-  document.getElementById('l-poultry').value = totals.ls.p;
-  document.getElementById('l-pigs').value = totals.ls.pig;
-  setCropInputs(totals.crops);
-
-  let surfaceTotals = getClusterSurfaceTotals(dS.value, clusterName);
-  if (surfaceTotals) {
-    document.getElementById('s-pond-nos').value = surfaceTotals.pondsCount;
-    document.getElementById('s-res-nos').value = surfaceTotals.resCount;
-    document.getElementById('s-riv-nos').value = surfaceTotals.rivCount;
-    document.getElementById('s-pond').value = Math.round(surfaceTotals.pondsVol);
-    document.getElementById('s-res').value = Math.round(surfaceTotals.resVol);
-    document.getElementById('s-riv').value = Math.round(surfaceTotals.rivVol);
-    if (charts.surfTrend) {
-      charts.surfTrend.data.datasets[0].data = Object.values(surfaceTotals.monthlyCombinedTotal);
-      charts.surfTrend.update();
-    }
-  }
-
-  updateGroundWaterUI("");
-  calculate();
-  updateRWHSection("");
 };
 
 // --- CROP PLANNING BASED ON WATER AVAILABILITY ---
 let lastSeasonalDemands = { kharif: 0, rabi: 0, summer: 0 };
-let customCropAreas = {}; // Stores user-edited areas per MWS & row
+let customCropAreas = {};
+let isDataSubmitted=false;
 
-// Add other MWS agricultural areas (in ha) here whenever ready
+
 const MWS_AGRI_AREA_HA = {
   "Rabara":       414.17,
   "Odagaon":      265.04,
@@ -1738,28 +1756,25 @@ const MWS_AGRI_AREA_HA = {
   "Kumbhiapalli": 318.47,
   "Kalyanpur":    752.63,
   "Bhandar":      202.28,
-  "Sikharpur":   308.26,
+  "Sikharpur":    308.26,
   "Nandighora":   604.69,
   "Badaput":      390.07,
-  "Saradapur":     540.09,
+  "Saradapur":    540.09,
   "Badagarada":   448.60,
   "Dhusuma":      412.38
 };
 
 const CROP_PLANNING_DATA = [
-  // Kharif
   { season: "Kharif", seasonKey: "kharif", crop: "Paddy",         cwrMm: 881 },
   { season: "Kharif", seasonKey: "kharif", crop: "Blackgram",     cwrMm: 579.8 },
   { season: "Kharif", seasonKey: "kharif", crop: "Maize",         cwrMm: 687.4 },
   { season: "Kharif", seasonKey: "kharif", crop: "Redgram",       cwrMm: 466.7 },
   { season: "Kharif", seasonKey: "kharif", crop: "Finger Millet", cwrMm: 342 },
-  // Rabi
   { season: "Rabi",   seasonKey: "rabi",   crop: "Maize",         cwrMm: 400 },
   { season: "Rabi",   seasonKey: "rabi",   crop: "Groundnut",     cwrMm: 373.4 },
   { season: "Rabi",   seasonKey: "rabi",   crop: "Mustard",       cwrMm: 412.6 },
   { season: "Rabi",   seasonKey: "rabi",   crop: "Greengram",     cwrMm: 490 },
   { season: "Rabi",   seasonKey: "rabi",   crop: "Millets",       cwrMm: 157.2 },
-  // Summer
   { season: "Summer", seasonKey: "summer", crop: "Redgram",       cwrMm: 466.7 },
   { season: "Summer", seasonKey: "summer", crop: "Groundnut",     cwrMm: 517.3 },
   { season: "Summer", seasonKey: "summer", crop: "Millets",       cwrMm: 325.5 },
@@ -1789,15 +1804,12 @@ function renderCropPlanningTable() {
   const tbody = document.getElementById('crop-planning-body');
   if (!tbody) return;
 
-  const defaultAreaHa = MWS_AGRI_AREA_HA[selectedMws];
-
-  if (!defaultAreaHa) {
-    tbody.innerHTML = selectedMws
-      ? ""
-      : `<tr><td colspan="9" style="text-align: center; color: #64748b; padding: 20px;">Select above the MWS to see the Crop Planning Based on Water Availability data</td></tr>`;
+  if (!isDataSubmitted || !selectedMws || !MWS_AGRI_AREA_HA[selectedMws]) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: #64748b; padding: 20px;">Select District, Cluster &amp; MWS and click Submit to see Crop Planning data</td></tr>`;
     return;
   }
 
+  const defaultAreaHa = MWS_AGRI_AREA_HA[selectedMws];
   const mwsEdits = customCropAreas[selectedMws] || {};
 
   tbody.innerHTML = CROP_PLANNING_DATA.map((row, idx) => {
@@ -1851,14 +1863,26 @@ function setCropInputs(cropsObj = {}) {
   document.getElementById('a-s-veg').value = cropsObj["Summer_Vegetables"] || 0;
 }
 
+// Micro-watershed Dropdown -> Updates ONLY map highlight & zoom (waits for Submit to load data)
 mS.onchange = function() {
   let selectedName = this.value;
-  if (!selectedName) { cS.onchange(); return; }
+  clearDataFieldsOnly();
+
+  if (!selectedName) {
+    if (geoLayer) {
+      geoLayer.eachLayer(l => {
+        if (l._path) l._path.classList.remove('selected-mws-outline');
+        l.setStyle({ color: '#0077b6', fillColor: '#0077b6', fillOpacity: 0.1, weight: 1.5 });
+      });
+      map.flyToBounds(geoLayer.getBounds(), { duration: 1.2 });
+    }
+    document.getElementById('map-name').innerText = "Cluster Overview: " + cS.value + " (Click Submit to load data)";
+    return;
+  }
+
   let mswData = geoData[dS.value]?.clusters[cS.value]?.msws[selectedName];
   if (!mswData) return;
-  document.getElementById('map-name').innerText = "MSW: " + selectedName;
-  updateSurfaceWaterUI(selectedName);
-  updateGroundWaterUI(selectedName);
+  document.getElementById('map-name').innerText = "MSW: " + selectedName + " (Click Submit to load data)";
 
   const norm = str => (str || "").toString().toLowerCase().replace(/[^a-z0-9]/g, '').replace(/kh/g, 'k').replace(/bh/g, 'b').replace(/um/g, 'u').replace(/ll/g, 'l').replace(/ee/g, 'i').replace(/oo/g, 'u');
   const targetNorm = norm(selectedName);
@@ -1901,19 +1925,71 @@ mS.onchange = function() {
       map.flyToBounds(selectedLayer.getBounds(), { duration: 1, padding: [40, 40] });
     }
   }
-
-  document.getElementById('pop-urban').value = 0;
-  document.getElementById('pop-rural').value = mswData.pop || 0;
-  document.getElementById('l-cattle').value = mswData.ls?.c || 0;
-  document.getElementById('l-sheep').value = mswData.ls?.s || 0;
-  document.getElementById('l-poultry').value = mswData.ls?.p || 0;
-  document.getElementById('l-pigs').value = mswData.ls?.pig || 0;
-  setCropInputs(mswData.crops || {});
-  calculate();
-  updateRWHSection(selectedName);
 };
 
-document.getElementById('clear-all-btn').onclick = function() {
+// Submit Button -> Loads all water budget calculations, tables & charts
+document.getElementById('submit-btn').onclick = function() {
+  const district = dS.value;
+  const cluster = cS.value;
+  const selectedName = mS.value;
+
+  if (!district || !cluster) {
+    alert("Please select a District and Cluster first.");
+    return;
+  }
+
+  if (selectedName) {
+    const mswData = geoData[district]?.clusters[cluster]?.msws[selectedName];
+    if (!mswData) return;
+    
+    document.getElementById('map-name').innerText = "MSW: " + selectedName;
+    updateSurfaceWaterUI(selectedName);
+    updateGroundWaterUI(selectedName);
+    document.getElementById('pop-urban').value = 0;
+    document.getElementById('pop-rural').value = mswData.pop || 0;
+    document.getElementById('l-cattle').value = mswData.ls?.c || 0;
+    document.getElementById('l-sheep').value = mswData.ls?.s || 0;
+    document.getElementById('l-poultry').value = mswData.ls?.p || 0;
+    document.getElementById('l-pigs').value = mswData.ls?.pig || 0;
+    setCropInputs(mswData.crops || {});
+    isDataSubmitted = true;
+    
+    calculate();
+    updateRWHSection(selectedName);
+  } else {
+    document.getElementById('map-name').innerText = "Cluster Overview: " + cluster;
+    const totals = getClusterTotals(district, cluster);
+
+    document.getElementById('pop-urban').value = 0;
+    document.getElementById('pop-rural').value = totals.pop;
+    document.getElementById('l-cattle').value = totals.ls.c;
+    document.getElementById('l-sheep').value = totals.ls.s;
+    document.getElementById('l-poultry').value = totals.ls.p;
+    document.getElementById('l-pigs').value = totals.ls.pig;
+    setCropInputs(totals.crops);
+
+    const surfaceTotals = getClusterSurfaceTotals(district, cluster);
+    if (surfaceTotals) {
+      document.getElementById('s-pond-nos').value = surfaceTotals.pondsCount;
+      document.getElementById('s-res-nos').value = surfaceTotals.resCount;
+      document.getElementById('s-riv-nos').value = surfaceTotals.rivCount;
+      document.getElementById('s-pond').value = Math.round(surfaceTotals.pondsVol);
+      document.getElementById('s-res').value = Math.round(surfaceTotals.resVol);
+      document.getElementById('s-riv').value = Math.round(surfaceTotals.rivVol);
+      if (charts.surfTrend) {
+        charts.surfTrend.data.datasets[0].data = Object.values(surfaceTotals.monthlyCombinedTotal);
+        charts.surfTrend.update();
+      }
+    }
+
+    updateGroundWaterUI("", true);
+    isDataSubmitted = true;
+
+    calculate();
+    updateRWHSection("", true);
+  }
+};
+  document.getElementById('clear-all-btn').onclick = function() {
   document.getElementById('district-select').value = "";
   document.getElementById('cluster-select').innerHTML = "";
   document.getElementById('cluster-select').disabled = true;
@@ -2246,7 +2322,6 @@ function calculate() {
     rabi:   Math.max(0, Math.round(seasonalSupply.rabi   - seasonalDomLive.rabi)),
     summer: Math.max(0, Math.round(seasonalSupply.summer - seasonalDomLive.summer))
   };
-  renderCropPlanningTable();
   renderCropPlanningTable();
 }
 
