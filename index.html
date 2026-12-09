@@ -28,9 +28,16 @@
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
-body { background-color: var(--bg); color: var(--text); padding: 10px; }
-.main-grid { display: grid; grid-template-columns: 360px 1fr; gap: 15px; }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+html { font-size: clamp(12px, 0.9vw + 8px, 16px); }
+
+body { 
+  background-color: var(--bg); 
+  color: var(--text); 
+  padding: 1vw 1.5vw; 
+  max-width: 1920px; 
+  margin: 0 auto; 
+}
+.main-grid { display: grid; grid-template-columns: minmax(300px, 22%) 1fr; gap: 15px; }.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 .filter-group { margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
 .filter-group label { font-size: 0.85rem; font-weight: 600; width: 130px; }
 .filter-group select { flex: 1; padding: 5px; border-radius: 5px; border: 1px solid var(--border); font-size: 0.85rem; }
@@ -66,7 +73,7 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
 .input-row input { width: 70px; padding: 2px; text-align: right; border: 1px solid var(--border); border-radius: 4px; font-size: 0.75rem; }
 .chart-container { height: 100px; margin-top: 5px; position: relative; }
 .full-width-row { grid-column: 1 / -1; width: 100%; }
-.visualization-split-row { display: grid; grid-template-columns: 280px 280px 1fr; gap: 15px; margin-bottom: 5px; width: 100%; }
+.visualization-split-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-bottom: 5px; width: 100%; }
 .compact-table-card { height: 250px; overflow-y: auto; display: flex; flex-direction: column; }
 #monthly-table, #seasonal-table, #monthly-supply-table, #seasonal-supply-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 3px; }
 #monthly-table th:first-child, #monthly-table td:first-child, #monthly-supply-table th:first-child, #monthly-supply-table td:first-child { width: 35%; text-align: left; }
@@ -158,7 +165,7 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
 }
 .selected-mws-outline { animation: pulseBorder 1.5s infinite ease-in-out; }
 
-.overview-single-row { display: grid; grid-template-columns: 310px 310px 1fr; gap: 12px; width: 100%; margin-top: 10px; }
+.overview-single-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; width: 100%; margin-top: 10px; }
 .overview-title, .table-card-title { margin-top: 0; color: var(--primary); font-weight: 600; font-size: 0.9rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
 .overview-card { height: 250px; display: flex; flex-direction: column; padding: 12px; }
 .overview-table-body { flex: 1; overflow-y: auto; min-height: 0; width: 100%; padding-right: 4px; }
@@ -181,10 +188,26 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
 .kpi-title { font-size: 0.82rem; font-weight: 600; margin-bottom: 3px; line-height: 1.25; color: #ffffff; text-align: center; }
 .kpi-box h2 { font-size: 1.35rem; font-weight: 700; margin: 0; letter-spacing: 0.5px; }
 
-.rwh-three-column-row { display: grid; grid-template-columns: 420px 420px 1fr; gap: 12px; width: 100%; margin-top: 10px; }
+.rwh-three-column-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; width: 100%; margin-top: 10px; }
 .table-scroll-wrapper { flex: 1; overflow-y: auto; overflow-x: auto !important; width: 100%; }
 #rwh-monthly-table, #rwh-seasonal-table { width: 100% !important; border-collapse: collapse; font-size: 0.74rem; }
 #rwh-monthly-table th, #rwh-monthly-table td, #rwh-seasonal-table th, #rwh-seasonal-table td { border: 1px solid #e2e8f0; padding: 5px 4px !important; white-space: nowrap; }
+
+.table-scroll-wrapper, .overview-table-body, .compact-table-card div {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  max-width: 100%;
+}
+
+.input-table input {
+  width: 100%;
+  max-width: 80px;
+  box-sizing: border-box;
+}
 
 @media screen and (max-width: 1300px) {
   .rwh-three-column-row { grid-template-columns: 1fr; }
@@ -202,7 +225,6 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
   .title-container h2 { font-size: 0.95rem; margin-bottom: 5px; }
 }
 
-/* Crop Planning Table Styling */
 #crop-planning-table {
   width: 100%;
   border-collapse: collapse;
@@ -230,9 +252,6 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
   background-color: #f8fafc;
 }
 
-
-
-/* Custom Map Label Styling - Removes white box */
 .leaflet-tooltip.custom-mws-label {
   background-color: transparent !important;
   border: none !important;
@@ -317,7 +336,6 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
   </div>
 </div>
 
-<!-- DEMAND INPUTS SECTION -->
 <div class="section-header">Demand Inputs (m³)</div>
 <div class="bottom-grid-demand" style="grid-column: 1 / -1;">
   <div class="card">
@@ -408,7 +426,6 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
   </div>
 </div>
 
-<!-- DEMAND VISUALIZATION ROW -->
 <div class="full-width-row visualization-split-row" style="margin-top: 15px;">
   <div class="card compact-table-card">
     <h4 style="margin-top:0; color: var(--primary); font-weight: 600; font-size: 0.9rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">Monthly Water Demand</h4>
@@ -447,8 +464,6 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
     </div>
   </div>
 </div>
-
-<!-- SUPPLY INPUTS SECTION -->
 <div class="section-header">Supply Inputs (m³)</div>
 <div class="bottom-grid-supply" style="grid-column: 1 / -1; width: 100%;">
   <div class="card">
@@ -530,7 +545,6 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
   </div>
 </div>
 
-<!-- SUPPLY VISUALIZATION ROW -->
 <div class="full-width-row visualization-split-row" style="margin-top: 15px;">
   <div class="card compact-table-card">
     <h4 style="margin-top:0; color: var(--primary); font-weight: 600; font-size: 0.9rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">Monthly Water Supply</h4>
@@ -570,7 +584,6 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
   </div>
 </div>
 
-<!-- OVERVIEW OF SUPPLY AND DEMAND SECTION -->
 <div class="section-header">Overview of Supply and Demand</div>
 <div class="full-width-row overview-single-row">
   <div class="card overview-card">
@@ -627,7 +640,6 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
   </div>
 </div>
 
-<!-- POTENTIAL FOR RAINWATER HARVESTING SECTION -->
 <div class="section-header">Potential for Rainwater Harvesting</div>
 <div class="full-width-row rwh-three-column-row">
   <div class="card compact-table-card" style="height: 340px;">
@@ -699,7 +711,6 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
   </div>
 </div>
 
-<!-- CROP PLANNING BASED ON WATER AVAILABILITY SECTION -->
 <div class="section-header">Crop Planning Based on Water Availability</div>
 <div class="full-width-row" id="crop-planning-section">
   <div class="card">
@@ -707,7 +718,7 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
       <h4 class="table-card-title" style="border-bottom: none; padding-bottom: 0; margin-bottom: 0;">
         Crop Planning Based on Water Availability information Below 🍀
       </h4>
-      <div style="display: flex; align-items: center; gap: 8px;">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
         <label for="crop-season-filter" style="font-size: 0.8rem; font-weight: 600; color: #334155;">Filter by Season:</label>
         <select id="crop-season-filter" onchange="renderCropPlanningTable()" style="padding: 4px 10px; border-radius: 5px; border: 1px solid var(--border); font-size: 0.8rem; color: #0f172a; background: #ffffff; cursor: pointer;">
           <option value="All">All Seasons</option>
@@ -715,6 +726,9 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
           <option value="Rabi">Rabi</option>
           <option value="Summer">Summer</option>
         </select>
+        <button class="btn-add-surface" style="background-color: #059669; padding: 5px 12px; margin-left: 10px;" onclick="openOptimizationModal()">
+          Optimization of Crop Planning Data
+        </button>
       </div>
     </div>
 
@@ -739,7 +753,6 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
   </div>
 </div>
 
-<!-- TABS SECTION -->
 <div class="card tab-section-container">
   <div class="tab-navigation">
     <button class="tab-btn active" onclick="switchTab(event, 'about-tab')">About Us</button>
@@ -784,8 +797,64 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
     </div>
   </div>
 </div>
+<div id="optimizationModal" class="modal-overlay">
+  <div class="modal-container" style="max-width: 850px;">
+    <div class="modal-header">
+      <span><i class="fa-solid fa-leaf"></i> Optimization of Crop Planning</span>
+      <button class="modal-close-btn" onclick="closeOptimizationModal()">&times;</button>
+    </div>
+    <div class="modal-body" style="background: #ffffff;">
+      
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div class="modal-group" style="flex-direction: row; align-items: center; gap: 10px;">
+          <label style="font-size: 0.95rem;">Select Seasons here:</label>
+          <select id="opt-season-select" onchange="renderOptimizationTable()" style="width: 150px; font-size: 0.95rem; font-weight: 600;">
+            <option value="Kharif">Kharif</option>
+            <option value="Rabi">Rabi</option>
+            <option value="Summer">Summer</option>
+          </select>
+        </div>
+        <div style="font-weight: 700; color: #334155; font-size: 1.05rem;">
+          Total Agricultural Area: <span id="opt-total-area" style="color: var(--primary);">0</span> ha
+        </div>
+      </div>
 
-<!-- Surface Water Dimension Modal Popup -->
+      <div class="table-scroll-wrapper" style="max-height: 400px; border: 1px solid var(--border); border-radius: 6px;">
+        <table class="input-table" id="opt-table" style="margin-bottom: 0;">
+          <thead>
+            <tr>
+              <th style="text-align: left; padding: 8px;">Crop Type</th>
+              <th style="text-align: right; padding: 8px;">Area (ha)</th>
+              <th style="text-align: right; padding: 8px;">Crop Water Req.(mm)</th>
+              <th style="text-align: right; padding: 8px;">Crop Water Req.(m³)</th>
+              <th style="text-align: center; padding: 8px;">Available Water Resources for Agriculture Use (m³)</th>
+            </tr>
+          </thead>
+          <tbody id="opt-table-body">
+          </tbody>
+        </table>
+      </div>
+      
+      <div id="opt-area-warning" style="color: #ef4444; font-weight: 700; font-size: 0.9rem; display: none; text-align: right; background: #fef2f2; padding: 8px; border-radius: 4px; border: 1px solid #fecaca; margin-top: 5px;">
+        Warning: Total inputted area exceeds the maximum available agricultural area!
+      </div>
+
+      <div id="opt-remarks-section" class="dimension-box" style="margin-top: 10px; display: none;">
+        <h5 style="margin-bottom: 12px; color: #0077b6; font-size: 1rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px;">Remarks</h5>
+        <div id="opt-status-text" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;"></div>
+        <div id="opt-suggestion-text" style="font-size: 0.95rem; color: #334155; font-weight: 500;"></div>
+      </div>
+
+    </div>
+    <div class="modal-footer" style="justify-content: space-between;">
+      <button class="btn-modal-cancel" style="background-color: #ef4444; color: white;" onclick="clearOptimization()">Clear All</button>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-modal-cancel" onclick="closeOptimizationModal()">Close</button>
+        <button class="btn-modal-save" onclick="submitOptimization()">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div id="surfaceModal" class="modal-overlay">
   <div class="modal-container">
     <div class="modal-header">
@@ -820,7 +889,6 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
   </div>
 </div>
 
-<!-- Industrial Water Monthly Data Modal Popup -->
 <div id="industrialModal" class="modal-overlay">
   <div class="modal-container" style="max-width: 550px;">
     <div class="modal-header">
@@ -911,7 +979,6 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
   </div>
 </div>
 
-<!-- Data Sources & Methodology Modal -->
 <div id="summarySourceModal" class="modal-overlay">
   <div class="modal-container" style="max-width: 620px;">
     <div class="modal-header">
@@ -939,7 +1006,6 @@ body { background-color: var(--bg); color: var(--text); padding: 10px; }
   </div>
 </div>
 
-<!-- HydroAI Widget -->
 <button id="ai-widget-btn" onclick="toggleAIChat()"><i class="fa-solid fa-robot"></i> HydroAI</button>
 <div id="ai-chat-window">
   <div id="ai-chat-header">
@@ -1180,8 +1246,6 @@ function saveIndustrialData() {
   calculate(); 
 }
 
-
-// --- WATER TRANSFER MODAL LOGIC ---
 function openTransferModal() {
   document.getElementById('transferModal').style.display = 'flex';
   renderTransferMonthsInputs();
@@ -1275,8 +1339,6 @@ function saveTransferData() {
   closeTransferModal();
   calculate();
 }
-// --- END WATER TRANSFER MODAL LOGIC ---
-
 
 let lastMonthlySupply = Array(12).fill(0);
 let lastMonthlyDemand = Array(12).fill(0);
@@ -1431,9 +1493,8 @@ if (charts && charts.surfTrend) {
       charts.surfTrend.update();
     }
   }
-} // <-- End of updateSurfaceWaterUI
+} 
 
-// --- START OF NEW ADDITION ---
 function updateGroundWaterUI(mwsName, loadClusterData = false) {
   const calendarMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   let gwInfo = gwStorageBackend[mwsName];
@@ -1548,11 +1609,17 @@ const geoData = {
       attribution: 'Esri (Environmental Systems Research Institute)'
   });
 
-  const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-      maxZoom: 17,
-      attribution: 'Map data: © OpenStreetMap contributors'
+const topoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 18,
+      attribution: 'Esri World Map Top Tiles used '
   });
 
+  topoLayer.on('tileerror', () => {
+    if (map.hasLayer(topoLayer)) {
+      map.removeLayer(topoLayer);
+      osmLayer.addTo(map);
+    }
+  });
   const baseMaps = {
       "OpenStreetMap View": osmLayer,
       "Satellite View": satelliteLayer,
@@ -1566,7 +1633,6 @@ const geoData = {
   let waterbodiesLayer = null;
   let mcdLayer = null;
 
-  // robust GeometryCollection processor
   function processGeometry(geom) {
     if (!geom) return;
     if (geom.type === "GeometryCollection" && geom.geometries) {
@@ -1601,7 +1667,7 @@ const geoData = {
     }
   }
 
-  // Fetch and load the waterbodies GeoJSON in the background
+
   fetch('Waterbodies_updated.json')
     .then(response => response.json())
     .then(data => {
@@ -1617,17 +1683,14 @@ const geoData = {
     })
     .catch(err => console.error("Could not load Waterbodies_updated.json", err));
 
-  // Fetch and load the Check Dams / Reservoirs / MCD GeoJSON in the background
   fetch('Odogaon_MCD.json')
     .then(response => {
       if (!response.ok) throw new Error("Odogaon_MCD.json not found or network error");
       return response.json();
     })
     .then(data => {
-      // Handle GeometryCollection at root level or standard FeatureCollection
       if (data.type === "GeometryCollection") {
         processCoords(data);
-        // Wrap it so Leaflet handles it as a standard feature
         data = { type: "FeatureCollection", features: [{ type: "Feature", properties: { Name: "MCD Structure" }, geometry: data }] };
       } else if (data.features) {
         data.features.forEach(f => processCoords(f));
@@ -1661,7 +1724,6 @@ const geoData = {
 
   for (let d in geoData) dS.add(new Option(d, d));
 
-  // Helper: resets all dashboard data/charts/tables while keeping the map view intact
 function clearDataFieldsOnly() {
   isDataSubmitted=false;
   customCropAreas = {};
@@ -1743,7 +1805,6 @@ cS.onchange = function() {
   });
 };
 
-// --- CROP PLANNING BASED ON WATER AVAILABILITY ---
 let lastSeasonalDemands = { kharif: 0, rabi: 0, summer: 0 };
 let customCropAreas = {};
 let isDataSubmitted=false;
@@ -1863,7 +1924,6 @@ function setCropInputs(cropsObj = {}) {
   document.getElementById('a-s-veg').value = cropsObj["Summer_Vegetables"] || 0;
 }
 
-// Micro-watershed Dropdown -> Updates ONLY map highlight & zoom (waits for Submit to load data)
 mS.onchange = function() {
   let selectedName = this.value;
   clearDataFieldsOnly();
@@ -1927,7 +1987,6 @@ mS.onchange = function() {
   }
 };
 
-// Submit Button -> Loads all water budget calculations, tables & charts
 document.getElementById('submit-btn').onclick = function() {
   const district = dS.value;
   const cluster = cS.value;
@@ -2325,6 +2384,146 @@ function calculate() {
   renderCropPlanningTable();
 }
 
+function openOptimizationModal() {
+  const selectedMws = document.getElementById('msw-select')?.value;
+  if (!isDataSubmitted || !selectedMws) {
+    alert("Please select a District, Cluster, and Micro-watershed, then click Submit first.");
+    return;
+  }
+  document.getElementById('optimizationModal').style.display = 'flex';
+  document.getElementById('opt-season-select').value = "Rabi"; // Default to Rabi
+  renderOptimizationTable();
+}
+
+function closeOptimizationModal() {
+  document.getElementById('optimizationModal').style.display = 'none';
+}
+
+function renderOptimizationTable() {
+  const season = document.getElementById('opt-season-select').value;
+  const selectedMws = document.getElementById('msw-select').value;
+  const maxArea = MWS_AGRI_AREA_HA[selectedMws] || 0;
+  
+  document.getElementById('opt-total-area').innerText = maxArea.toFixed(2);
+  const tbody = document.getElementById('opt-table-body');
+  
+  const seasonCrops = CROP_PLANNING_DATA.filter(c => c.season === season);
+  const availWater = Math.round(lastSeasonalDemands[season.toLowerCase()] || 0);
+
+  let baseArea = Math.floor((maxArea / seasonCrops.length) * 100) / 100;
+  let remainderArea = maxArea - (baseArea * (seasonCrops.length - 1));
+
+  let html = '';
+  seasonCrops.forEach((c, idx) => {
+    let allocatedArea = (idx === seasonCrops.length - 1) ? remainderArea.toFixed(2) : baseArea.toFixed(2);
+
+    html += `
+      <tr>
+        <td style="font-weight: 600; font-size: 0.8rem; padding: 6px;">${c.crop}</td>
+        <td style="text-align: right; padding: 6px;">
+          <input type="number" min="0" step="0.01" class="opt-area-input" data-cwrmm="${c.cwrMm}" value="${allocatedArea}" placeholder="0" oninput="calculateOptimization()" style="width: 80px; padding: 4px; text-align: right; border: 1px solid var(--border); border-radius: 4px; font-weight: 600;">
+        </td>
+        <td style="text-align: right; padding: 6px;">${c.cwrMm}</td>
+        <td style="text-align: right; padding: 6px; font-weight: 600; color: #475569;" class="opt-req-m3">0</td>
+        ${idx === 0 ? `<td rowspan="${seasonCrops.length}" style="text-align: center; vertical-align: middle; background: #e0f2fe; font-weight: 700; font-size: 1.1rem; color: #0369a1; border-left: 2px solid #fff;" id="opt-avail-water">${availWater.toLocaleString('en-IN')}</td>` : ''}
+      </tr>
+    `;
+  });
+  tbody.innerHTML = html;
+
+  document.getElementById('opt-remarks-section').style.display = 'none';
+  calculateOptimization();
+}
+
+function calculateOptimization() {
+  const selectedMws = document.getElementById('msw-select').value;
+  const maxArea = MWS_AGRI_AREA_HA[selectedMws] || 0;
+
+  let totalArea = 0;
+  let totalReqM3 = 0;
+
+  const rows = document.querySelectorAll('#opt-table-body tr');
+  rows.forEach(row => {
+    const input = row.querySelector('.opt-area-input');
+    if(!input) return;
+    
+    const area = parseFloat(input.value) || 0;
+    const cwrMm = parseFloat(input.getAttribute('data-cwrmm')) || 0;
+    
+    const reqM3 = area * cwrMm * 10; 
+
+    totalArea += area;
+    totalReqM3 += reqM3;
+
+    row.querySelector('.opt-req-m3').innerText = reqM3.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+  });
+
+  const warningEl = document.getElementById('opt-area-warning');
+  if (totalArea > maxArea) {
+    warningEl.style.display = 'block';
+    warningEl.innerText = `Warning: Total inputted area (${totalArea.toFixed(2)} ha) exceeds the maximum available agricultural area (${maxArea.toFixed(2)} ha)!`;
+  } else {
+    warningEl.style.display = 'none';
+  }
+
+  document.getElementById('opt-remarks-section').style.display = 'none';
+
+  return { totalArea, totalReqM3, maxArea };
+}
+
+function submitOptimization() {
+  const stats = calculateOptimization(); // re-runs the calculation to get final numbers
+  const season = document.getElementById('opt-season-select').value;
+  const availWater = Math.round(lastSeasonalDemands[season.toLowerCase()] || 0);
+
+  if (stats.totalArea > stats.maxArea) {
+    alert("Cannot submit: The total inputted area exceeds the Maximum Agricultural Area of the Micro-watershed.");
+    return;
+  }
+
+  const statusEl = document.getElementById('opt-status-text');
+  const suggestionEl = document.getElementById('opt-suggestion-text');
+  const remarksSection = document.getElementById('opt-remarks-section');
+
+  let diff = availWater - stats.totalReqM3;
+  let pctDiff = availWater > 0 ? (Math.abs(diff) / availWater) * 100 : 100;
+
+  if (stats.totalArea === 0 && stats.totalReqM3 === 0) {
+     statusEl.innerHTML = `No Data`;
+     statusEl.style.color = "#64748b";
+     suggestionEl.innerText = "Please enter crop areas to see optimization suggestions.";
+  }
+  else if (diff >= 0 && pctDiff <= 10) { 
+     statusEl.innerHTML = `Optimum Planning <span style="font-size:0.85rem; color:#64748b;">(Within 10% limit)</span>`;
+     statusEl.style.color = "#059669";
+     suggestionEl.innerText = "You are efficiently utilizing the available water resources.";
+  }
+  else if (diff > 0) {
+     statusEl.innerHTML = `Surplus <span style="font-size:0.85rem; color:#64748b;">(Water available)</span>`;
+     statusEl.style.color = "#10b981";
+     suggestionEl.innerText = "Surplus: You may increase the cropping area safely.";
+  } else {
+     statusEl.innerHTML = `Deficit <span style="font-size:0.85rem; color:#64748b;"></span>`;
+     statusEl.style.color = "#ef4444";
+     suggestionEl.innerText = "Deficit: Decrease the cropping area or select low-duty crops.";
+  }
+
+  remarksSection.style.display = 'block';
+}
+
+function clearOptimization() {
+  const inputs = document.querySelectorAll('.opt-area-input');
+  inputs.forEach(input => input.value = 0);
+  calculateOptimization();
+}
+
+window.addEventListener('click', function(e) {
+  if (e.target === document.getElementById('optimizationModal')) {
+    closeOptimizationModal();
+  }
+});
+
+
 let charts = {};
 
 function initCharts() {
@@ -2475,8 +2674,8 @@ function initCharts() {
           display: true, 
           position: 'top', 
           labels: { 
-            boxWidth: 16, // Made slightly wider so the dashed line is clearly visible
-            usePointStyle: true, // Enables custom shapes in the legend
+            boxWidth: 16,
+            usePointStyle: true, 
             font: { size: 9, family: 'Poppins' },
             generateLabels: (chart) => {
               return chart.data.datasets.map((dataset, i) => {
@@ -2486,8 +2685,8 @@ function initCharts() {
                   fillStyle: dataset.borderColor,
                   strokeStyle: dataset.borderColor,
                   lineWidth: isNetSupply ? 2 : 1,
-                  lineDash: isNetSupply ? [4, 3] : [], // Applies the dashed effect
-                  pointStyle: isNetSupply ? 'line' : 'rect', // 'line' for Net Supply, solid 'rect' box for others
+                  lineDash: isNetSupply ? [4, 3] : [], 
+                  pointStyle: isNetSupply ? 'line' : 'rect', 
                   hidden: !chart.isDatasetVisible(i),
                   datasetIndex: i
                 };
@@ -2548,10 +2747,8 @@ function resetSurfaceWater() {
   let selectedDistrict = document.getElementById('district-select').value;
 
   if (selectedMws) {
-    // If an MSW is selected, restore its specific baseline data
     updateSurfaceWaterUI(selectedMws);
   } else if (selectedCluster && selectedDistrict) {
-    // If only a Cluster is selected, restore the cluster totals
     let surfaceTotals = getClusterSurfaceTotals(selectedDistrict, selectedCluster);
     if (surfaceTotals) {
       document.getElementById('s-pond-nos').value = surfaceTotals.pondsCount;
@@ -2566,11 +2763,8 @@ function resetSurfaceWater() {
       }
     }
   } else {
-    // If nothing is selected, just clear it to 0
     updateSurfaceWaterUI(""); 
   }
-  
-  // Re-run the main calculation to update the Monthly/Seasonal tables
   calculate(); 
 }
 
@@ -2578,13 +2772,10 @@ function openSurfaceModal() { document.getElementById('surfaceModal').style.disp
 function closeSurfaceModal() { 
   document.getElementById('surfaceModal').style.display = 'none'; 
   
-  // Clear the inputs for the next time the modal opens
   document.getElementById('dim-length').value = '';
   document.getElementById('dim-width').value = '';
   document.getElementById('dim-depth').value = '';
   document.getElementById('dim-calc-volume').innerText = '0 m³';
-  
-  // Reset the dropdown back to default (Ponds / Lakes)
   document.getElementById('modal-struct-type').value = 'pond';
 }
 
@@ -2593,22 +2784,19 @@ function saveSurfaceStructure() {
   const wRaw = document.getElementById('dim-width').value;
   const dRaw = document.getElementById('dim-depth').value;
 
-  // Validation: Check if fields are empty or zero
   if (lRaw === "" || wRaw === "" || dRaw === "" || +lRaw <= 0 || +wRaw <= 0 || +dRaw <= 0) {
     alert("Please provide valid, non-zero values for Length, Width, and Depth.");
-    return; // Stop function execution
+    return;
   }
 
   const type = document.getElementById('modal-struct-type').value;
   const l = +lRaw;
   const w = +wRaw;
   const d = +dRaw;
-  
-  // 1. Calculate Max Volume to add to the visual input box total
+
   let maxEffectiveDepth = Math.max(0, d - FACTOR_CONSTANT);
   const maxVol = Math.round(l * w * maxEffectiveDepth);
 
-  // 2. Update the input boxes (Ponds / Res count & max volume)
   if (type === 'pond') {
     document.getElementById('s-pond').value = (+document.getElementById('s-pond').value || 0) + maxVol;
     document.getElementById('s-pond-nos').value = (+document.getElementById('s-pond-nos').value || 0) + 1;
@@ -2617,27 +2805,21 @@ function saveSurfaceStructure() {
     document.getElementById('s-res-nos').value = (+document.getElementById('s-res-nos').value || 0) + 1;
   }
 
-  // 3. Calculate 12-month array and add it to the existing Surface Trend Chart
   if (charts && charts.surfTrend) {
     let currentTrend = charts.surfTrend.data.datasets[0].data;
     
     for (let i = 0; i < 12; i++) {
-       // Formula: L * W * (D - 0.25 - Monthly Loss)
+       //Formula for reference: L * W * (D - 0.25 - Monthly Loss)
        let monthlyEffectiveDepth = Math.max(0, d - FACTOR_CONSTANT - MONTHLY_DEPTH_LOSS[i]);
        let monthlyVol = Math.round(l * w * monthlyEffectiveDepth);
        
-       // Add the newly calculated monthly volume to the existing chart data
+
        currentTrend[i] += monthlyVol; 
     }
     charts.surfTrend.update();
   }
 
   closeSurfaceModal();
-  
-  // 4. Trigger calculate(). 
-  // Because your calculate() function is brilliantly designed to read directly 
-  // from charts.surfTrend.data, it will automatically populate the Monthly Table, 
-  // Seasonal Table, and overall Supply Trend charts for you!
   calculate(); 
 }
 
@@ -2822,6 +3004,43 @@ function switchTab(event, tabId) {
 }
 
 document.querySelectorAll('.calc-input').forEach(i => i.oninput = calculate);
+// --- 5-MINUTE INACTIVITY LOGOUT FOR BASIC AUTH ---
+let inactivityTimer;
+const INACTIVITY_LIMIT = 5 * 60 * 1000; // 5 minutes in milliseconds
+
+// Function to reset the timer whenever the user does something
+function resetInactivityTimer() {
+  clearTimeout(inactivityTimer);
+  inactivityTimer = setTimeout(forceBasicAuthLogout, INACTIVITY_LIMIT);
+}
+
+// Function to force the browser to show the Basic Auth popup again
+function forceBasicAuthLogout() {
+  // We use a trick: sending a background request with fake/wrong credentials.
+  // This forces the browser to overwrite the saved session and clear its cache.
+  let xhr = new XMLHttpRequest();
+  xhr.open("GET", window.location.href, true, "logout_user", "wrong_password");
+  xhr.send();
+  
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState == 4) {
+      // Once the browser's auth cache is cleared, we reload the page.
+      // Because the cache is gone, the browser will instantly throw the native Sign-In popup again!
+      window.location.reload(); 
+    }
+  };
+}
+
+// Listen for any user activity on the page to reset the timer
+['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
+  document.addEventListener(evt, resetInactivityTimer, true);
+});
+
+// Start the timer as soon as the page loads
+resetInactivityTimer();   
+// --- END INACTIVITY LOGIC ---
+
+
 
 initCharts();
 calculate();
