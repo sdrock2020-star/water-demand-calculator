@@ -1441,6 +1441,26 @@
   let lastMonthlySupply = Array(12).fill(0);
   let lastMonthlyDemand = Array(12).fill(0);
 
+  function computeClampedNetSupply(mwsName, supplyArr, demandArr, rawNetArr) {
+    return supplyArr.map((supRaw, i) => {
+      const sup = Math.max(0, Number(supRaw) || 0);
+      const dem = Math.max(0, Number(demandArr?.[i]) || 0);
+      
+      // The true Net Supply cannot mathematically exceed (Supply - Demand)
+      const maxPossibleNet = Math.max(0, sup - dem);
+      
+      // Get the backend data if it exists, otherwise default to maxPossibleNet
+      let candidate = Array.isArray(rawNetArr) ? Number(rawNetArr[i]) : maxPossibleNet;
+      if (!Number.isFinite(candidate)) {
+        candidate = maxPossibleNet;
+      }
+
+      // STRICT CLAMP: Net Supply can never exceed the leftover water (Supply - Demand).
+      // If Demand > Supply, maxPossibleNet is 0, forcing Net Supply to 0.
+      return Math.max(0, Math.min(candidate, maxPossibleNet));
+    });
+  }
+
   function updateRWHSection(selectedMws, loadClusterData = false) {
     const calendarMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     let rain_mm = Array(12).fill(0);
@@ -1448,27 +1468,38 @@
     let runoff_m3 = Array(12).fill(0);
     let net_supp_m3 = Array(12).fill(0);
 
-    if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
-      rain_mm = RWH_BACKEND_DATA.rainfall_mm[selectedMws];
-      rain_m3 = RWH_BACKEND_DATA.rainfall_m3[selectedMws];
-      runoff_m3 = RWH_BACKEND_DATA.runoff_m3[selectedMws];
-      net_supp_m3 = RWH_BACKEND_DATA.net_supply_m3[selectedMws];
-    } else if (loadClusterData && document.getElementById('district-select').value === "Nayagarh" && document.getElementById('cluster-select').value === "Odagaon") {
-      for (let i = 0; i < 12; i++) {
-        let sumMm = 0, count = 0, sumRain = 0, sumRun = 0, sumNet = 0;
-        for (let m in RWH_BACKEND_DATA.rainfall_m3) {
-          sumMm += RWH_BACKEND_DATA.rainfall_mm[m][i];
-          sumRain += RWH_BACKEND_DATA.rainfall_m3[m][i];
-          sumRun += RWH_BACKEND_DATA.runoff_m3[m][i];
-          sumNet += RWH_BACKEND_DATA.net_supply_m3[m][i];
-          count++;
-        }
-        rain_mm[i] = count > 0 ? +(sumMm / count).toFixed(1) : 0;
-        rain_m3[i] = Math.round(sumRain);
-        runoff_m3[i] = Math.round(sumRun);
-        net_supp_m3[i] = Math.round(sumNet);
-      }
+    const districtVal = document.getElementById('district-select').value;
+const clusterVal = document.getElementById('cluster-select').value;
+
+if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
+  rain_mm = RWH_BACKEND_DATA.rainfall_mm[selectedMws];
+  rain_m3 = RWH_BACKEND_DATA.rainfall_m3[selectedMws];
+  runoff_m3 = RWH_BACKEND_DATA.runoff_m3[selectedMws];
+  net_supp_m3 = computeClampedNetSupply(
+    selectedMws,
+    lastMonthlySupply,
+    lastMonthlyDemand,
+    RWH_BACKEND_DATA.net_supply_m3[selectedMws]
+  );
+} else if (loadClusterData && districtVal === "Nayagarh" && (clusterVal === "Odagaon" || clusterVal === "Daspalla")) {
+  const clusterMwsKeys = Object.keys(geoData[districtVal]?.clusters?.[clusterVal]?.msws || {});
+  for (let i = 0; i < 12; i++) {
+    let sumMm = 0, count = 0, sumRain = 0, sumRun = 0, sumNet = 0;
+    for (const m of clusterMwsKeys) {
+      if (!RWH_BACKEND_DATA.rainfall_m3[m]) continue;
+      sumMm += RWH_BACKEND_DATA.rainfall_mm[m][i] || 0;
+      sumRain += RWH_BACKEND_DATA.rainfall_m3[m][i] || 0;
+      sumRun += RWH_BACKEND_DATA.runoff_m3[m][i] || 0;
+      sumNet += RWH_BACKEND_DATA.net_supply_m3[m]?.[i] || 0;
+      count++;
     }
+    rain_mm[i] = count > 0 ? +(sumMm / count).toFixed(1) : 0;
+    rain_m3[i] = Math.round(sumRain);
+    runoff_m3[i] = Math.round(sumRun);
+    net_supp_m3[i] = sumNet;
+  }
+  net_supp_m3 = computeClampedNetSupply(`${clusterVal} Cluster`, lastMonthlySupply, lastMonthlyDemand, net_supp_m3);
+}
 
     let tableHtml = "";
     let seasonal = { kharif: { mm: 0, m3: 0, runoff: 0 }, rabi: { mm: 0, m3: 0, runoff: 0 }, summer: { mm: 0, m3: 0, runoff: 0 } };
@@ -1912,6 +1943,7 @@
 
 
   const MWS_AGRI_AREA_HA = {
+    // Odagaon MWS
     "Rabara":       414.17,
     "Odagaon":      265.04,
     "Jaringi":      335.26,
@@ -1923,7 +1955,24 @@
     "Badaput":      390.07,
     "Saradapur":    540.09,
     "Badagarada":   448.60,
-    "Dhusuma":      412.38
+    "Dhusuma":      412.38,
+    
+    // Daspalla MWS
+    "gunduribadi":   582.26,
+    "kujamendhi":    312.97,
+    "durgaprasad":   164.81,
+    "pemparada":     199.88,
+    "padhanpada":    76.43,
+    "Bani":          122.08,
+    "Kumbhikela":    179.85,
+    "sirisira":      151.94,
+    "kuradhinisia":  63.86,
+    "kurudangi":     102.89,
+    "duda":          90.47,
+    "Chadheyapalli": 146.56,
+    "sundarkumpa":   448.01,
+    "baijhari":      200.26,
+    "hanumanta":     236.58
   };
 
   const CROP_PLANNING_DATA = [
@@ -2470,20 +2519,16 @@
       charts.overviewTrend.data.datasets[1].data = monthlyDemandArr;
       charts.overviewTrend.update();
     }
-    if (charts && charts.rwhTrend) {
-      charts.rwhTrend.data.datasets[1].data = monthlySupplyArr; 
-      charts.rwhTrend.data.datasets[2].data = monthlyDemandArr; 
-      charts.rwhTrend.update();
-    }
-
     updateCharts(monthlyDemandArr, monthlyIrrigationArr, monthlySupplyArr);
+
     lastSeasonalDemands = {
       kharif: Math.max(0, Math.round(seasonalSupply.kharif - seasonalDomLive.kharif)),
       rabi:   Math.max(0, Math.round(seasonalSupply.rabi   - seasonalDomLive.rabi)),
       summer: Math.max(0, Math.round(seasonalSupply.summer - seasonalDomLive.summer))
     };
+    
     renderCropPlanningTable();
-  }
+} 
 
 function openOptimizationModal() {
   const selectedMws = document.getElementById('msw-select')?.value;
@@ -3113,7 +3158,7 @@ window.addEventListener('click', function(e) {
   document.querySelectorAll('.calc-input').forEach(i => i.oninput = calculate);
 
   let inactivityTimer;
-  const INACTIVITY_LIMIT = 5 * 60 * 1000;
+  const INACTIVITY_LIMIT = 2 * 60 * 60 * 1000;
 
   function resetInactivityTimer() {
     clearTimeout(inactivityTimer);
