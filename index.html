@@ -157,6 +157,10 @@
   #ai-chat-input { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; outline: none; }
   #ai-send-btn { background: #0077b6; color: white; border: none; border-radius: 6px; padding: 0 15px; margin-left: 8px; cursor: pointer; font-weight: 600; min-width: 60px; transition: background-color 0.2s; }
   #ai-send-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+  #ai-presets-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: #f1f5f9; border-top: 1px solid #cbd5e1; }
+  .ai-preset-chip { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; border-radius: 14px; padding: 4px 10px; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; text-align: left; }
+  .ai-preset-chip:hover { background: #0077b6; color: #ffffff; border-color: #0077b6; }
+
 
   @keyframes pulseBorder {
     0% { stroke-width: 4px; stroke: #dc2626; stroke-opacity: 1; filter: drop-shadow(0 0 2px rgba(220, 38, 38, 0.7)); }
@@ -1006,14 +1010,23 @@
   <button id="ai-widget-btn" onclick="toggleAIChat()"><i class="fa-solid fa-robot"></i> HydroAI</button>
   <div id="ai-chat-window">
     <div id="ai-chat-header">
-      <span>Water Budget Assistant</span>
+      <span><i class="fa-solid fa-robot"></i> HydroAI Assistant</span>
       <span id="ai-close-btn" onclick="toggleAIChat()">&times;</span>
     </div>
     <div id="ai-chat-history">
-      <div class="ai-msg">Hello! Select a district and micro-watershed, then ask me anything related to the water budget!</div>
+      <div class="ai-msg">
+        Hello! I am <strong>HydroAI</strong> (ICAR-IIWM, REWARD Project).<br>
+        Select a District, Cluster &amp; Micro-watershed, click <strong>Submit</strong>, then tap a quick question below or ask anything!
+      </div>
+    </div>
+    <div id="ai-presets-bar">
+      <button type="button" class="ai-preset-chip" onclick="askPresetQuestion('Summarize the entire dashboard data for this watershed in simple, easy-to-understand language for a layman or farmer.')">📊 Simple Summary</button>
+      <button type="button" class="ai-preset-chip" onclick="askPresetQuestion('Based on the water availability and crop planning data, which crops are best to grow in Kharif, Rabi, and Summer, and what farming practices do you suggest?')">🌾 Best Crops &amp; Advice</button>
+      <button type="button" class="ai-preset-chip" onclick="askPresetQuestion('Which months or seasons have a water shortage, and how much rainwater runoff can we harvest to fix it?')">💧 Shortage &amp; RWH Plan</button>
+      <button type="button" class="ai-preset-chip" onclick="askPresetQuestion('Tell me about ICAR-IIWM Bhubaneswar, the REWARD Project, and how this dashboard calculates water demand and supply.')">🔬 ICAR-IIWM &amp; REWARD</button>
     </div>
     <div id="ai-input-area">
-      <input type="text" id="ai-chat-input" placeholder="Ask about the data..." onkeypress="handleAIKeyPress(event)" />
+      <input type="text" id="ai-chat-input" placeholder="Ask about water budget or crops..." onkeypress="handleAIKeyPress(event)" />
       <button id="ai-send-btn" onclick="sendAIMessage()">Send</button>
     </div>
   </div>
@@ -1536,10 +1549,13 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
     document.getElementById('rwh-runoff-total').innerText = Math.round(totalRunoff).toLocaleString('en-IN');
 
     if (charts && charts.rwhTrend) {
+      const hideNetSupply = (clusterVal === "Daspalla");
       charts.rwhTrend.data.datasets[0].data = rain_m3;
       charts.rwhTrend.data.datasets[1].data = lastMonthlySupply;
       charts.rwhTrend.data.datasets[2].data = lastMonthlyDemand;
-      charts.rwhTrend.data.datasets[3].data = net_supp_m3;
+      charts.rwhTrend.data.datasets[3].data = hideNetSupply ? [] : net_supp_m3;
+      charts.rwhTrend.data.datasets[3].hidden = hideNetSupply;
+      charts.rwhTrend.setDatasetVisibility(3, !hideNetSupply);
       charts.rwhTrend.update();
     }
   }
@@ -2866,19 +2882,22 @@ window.addEventListener('click', function(e) {
               usePointStyle: true, 
               font: { size: 9, family: 'Poppins' },
               generateLabels: (chart) => {
-                return chart.data.datasets.map((dataset, i) => {
-                  const isNetSupply = dataset.label === 'Net Supply';
-                  return {
-                    text: dataset.label,
-                    fillStyle: dataset.borderColor,
-                    strokeStyle: dataset.borderColor,
-                    lineWidth: isNetSupply ? 2 : 1,
-                    lineDash: isNetSupply ? [4, 3] : [], 
-                    pointStyle: isNetSupply ? 'line' : 'rect', 
-                    hidden: !chart.isDatasetVisible(i),
-                    datasetIndex: i
-                  };
-                });
+                return chart.data.datasets
+                  .map((dataset, i) => ({ dataset, i }))
+                  .filter(({ dataset }) => !(dataset.label === 'Net Supply' && dataset.hidden))
+                  .map(({ dataset, i }) => {
+                    const isNetSupply = dataset.label === 'Net Supply';
+                    return {
+                      text: dataset.label,
+                      fillStyle: dataset.borderColor,
+                      strokeStyle: dataset.borderColor,
+                      lineWidth: isNetSupply ? 2 : 1,
+                      lineDash: isNetSupply ? [4, 3] : [], 
+                      pointStyle: isNetSupply ? 'line' : 'rect', 
+                      hidden: !chart.isDatasetVisible(i),
+                      datasetIndex: i
+                    };
+                  });
               }
             } 
           },
@@ -3048,6 +3067,21 @@ window.addEventListener('click', function(e) {
 
   function handleAIKeyPress(event) { if (event.key === 'Enter') sendAIMessage(); }
 
+  let aiConversationHistory = [];
+
+  function escapeHTML(str) {
+    return str.replace(/[&<>"']/g, tag => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[tag]));
+  }
+
+  function askPresetQuestion(questionText) {
+    const btn = document.getElementById('ai-send-btn');
+    if (btn && btn.disabled) return;
+    document.getElementById('ai-chat-input').value = questionText;
+    sendAIMessage();
+  }
+
   async function sendAIMessage() {
     const inputField = document.getElementById('ai-chat-input');
     const chatHistory = document.getElementById('ai-chat-history');
@@ -3056,7 +3090,7 @@ window.addEventListener('click', function(e) {
 
     if (!userText || btn.disabled) return;
 
-    chatHistory.innerHTML += `<div class="user-msg">${userText}</div>`;
+    chatHistory.innerHTML += `<div class="user-msg">${escapeHTML(userText)}</div>`;
     inputField.value = '';
     btn.disabled = true;
     btn.innerText = "...";
@@ -3067,10 +3101,47 @@ window.addEventListener('click', function(e) {
     chatHistory.scrollTop = chatHistory.scrollHeight;
 
     try {
+      const selectedMws = document.getElementById('msw-select').value || "";
+      const mwsAgriHa = MWS_AGRI_AREA_HA[selectedMws] || 0;
+
+      const monthlyBreakdown = calendarMonthNames.map((m, idx) => {
+        const sup = lastMonthlySupply[idx] || 0;
+        const dem = lastMonthlyDemand[idx] || 0;
+        return {
+          month: m,
+          supply: sup.toLocaleString('en-IN'),
+          demand: dem.toLocaleString('en-IN'),
+          net: (sup - dem).toLocaleString('en-IN')
+        };
+      });
+
+      const cropPlanningSummary = (isDataSubmitted && selectedMws && mwsAgriHa > 0)
+        ? CROP_PLANNING_DATA.map((row, idx) => {
+            const edits = customCropAreas[selectedMws] || {};
+            const areaHa = edits[idx] !== undefined ? edits[idx] : mwsAgriHa;
+            const reqM3 = Math.round(row.cwrMm * areaHa * 10);
+            const availM3 = Math.round(lastSeasonalDemands[row.seasonKey] || 0);
+            const isDeficit = reqM3 > availM3;
+            const netAreaHa = isDeficit ? (availM3 / (row.cwrMm * 10)) : areaHa;
+            const netAreaPct = mwsAgriHa > 0 ? ((netAreaHa / mwsAgriHa) * 100).toFixed(1) : "0.0";
+            return {
+              season: row.season,
+              crop: row.crop,
+              cwrMm: row.cwrMm,
+              reqM3: reqM3.toLocaleString('en-IN'),
+              availM3: availM3.toLocaleString('en-IN'),
+              balance: isDeficit ? "Deficit" : "Surplus",
+              netAreaHa: netAreaHa.toFixed(2),
+              netAreaPct: netAreaPct
+            };
+          })
+        : [];
+
       const dashboardState = {
+        isDataSubmitted: isDataSubmitted,
         district: document.getElementById('district-select').value || "None Selected",
         cluster: document.getElementById('cluster-select').value || "None Selected",
-        msw: document.getElementById('msw-select').value || "None Selected",
+        msw: selectedMws || "All Micro-watersheds",
         totalSupply: document.getElementById('kpi-supply').innerText,
         totalDemand: document.getElementById('kpi-demand').innerText,
         netStatus: document.getElementById('kpi-status').innerText,
@@ -3092,35 +3163,75 @@ window.addEventListener('click', function(e) {
         areaSVeg: document.getElementById('a-s-veg').value,
         indHeavy: document.getElementById('ind-1').value,
         indLight: document.getElementById('ind-2').value,
+        pondCount: document.getElementById('s-pond-nos').value,
+        resCount: document.getElementById('s-res-nos').value,
+        rivCount: document.getElementById('s-riv-nos').value,
         supPond: document.getElementById('s-pond').value,
         supRes: document.getElementById('s-res').value,
         supRiv: document.getElementById('s-riv').value,
         supDug: document.getElementById('g-dug').value,
         supTube: document.getElementById('g-tube').value,
+        transferS1: document.getElementById('t-s1').value,
+        transferS2: document.getElementById('t-s2').value,
+        surfaceSupplyTotal: document.getElementById('txt-surface').innerText,
+        netTransferTotal: document.getElementById('txt-transfer').innerText,
         demandHuman: document.getElementById('txt-human').innerText,
         demandLivestock: document.getElementById('txt-livestock').innerText,
         demandIrrigation: document.getElementById('txt-irrigation').innerText,
         demandIndustry: document.getElementById('txt-industry').innerText,
         seasonKharif: document.getElementById('season-kharif').innerText,
         seasonRabi: document.getElementById('season-rabi').innerText,
-        seasonSummer: document.getElementById('season-summer').innerText
+        seasonSummer: document.getElementById('season-summer').innerText,
+        seasonSupplyKharif: document.getElementById('ov-sup-kharif').innerText,
+        seasonSupplyRabi: document.getElementById('ov-sup-rabi').innerText,
+        seasonSupplySummer: document.getElementById('ov-sup-summer').innerText,
+        seasonNetKharif: document.getElementById('ov-net-kharif').innerText,
+        seasonNetRabi: document.getElementById('ov-net-rabi').innerText,
+        seasonNetSummer: document.getElementById('ov-net-summer').innerText,
+        rwhAnnualRainMm: document.getElementById('rwh-rain-mm-total').innerText,
+        rwhAnnualRainM3: document.getElementById('rwh-rain-m3-total').innerText,
+        rwhAnnualRunoffM3: document.getElementById('rwh-runoff-total').innerText,
+        rwhRunoffKharif: document.getElementById('rwh-runoff-kharif').innerText,
+        rwhRunoffRabi: document.getElementById('rwh-runoff-rabi').innerText,
+        rwhRunoffSummer: document.getElementById('rwh-runoff-summer').innerText,
+        mwsAgriAreaHa: mwsAgriHa,
+        availAgriKharif: Math.round(lastSeasonalDemands.kharif || 0).toLocaleString('en-IN'),
+        availAgriRabi: Math.round(lastSeasonalDemands.rabi || 0).toLocaleString('en-IN'),
+        availAgriSummer: Math.round(lastSeasonalDemands.summer || 0).toLocaleString('en-IN'),
+        monthlyBreakdown,
+        cropPlanningSummary
       };
 
       const res = await fetch('/.netlify/functions/smartbot', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userText, dashboardState })
+        body: JSON.stringify({
+          message: userText,
+          dashboardState,
+          history: aiConversationHistory
+        })
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (e) {
+        throw new Error(`Server (${res.status}): ${rawText}`);
+      }
+
       document.getElementById(loadingId).remove();
 
       if (data.reply) {
+        aiConversationHistory.push({ role: 'user', content: userText });
+        aiConversationHistory.push({ role: 'assistant', content: data.reply });
+        if (aiConversationHistory.length > 10) aiConversationHistory = aiConversationHistory.slice(-10);
+
         let formattedReply = data.reply
           .replace(/^###?\s*(.*?)$/gm, '<h3 style="color: #0077b6; margin-top: 10px; margin-bottom: 4px; font-size: 0.92rem; font-weight:600;">📊 $1</h3>')
           .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
           .replace(/`([^`]+)`/g, '<code style="background:#e2e8f0; padding:1px 4px; border-radius:3px; font-size:0.8rem;">$1</code>')
-          .replace(/^[\-*]\s*(.*?)$/gm, '<li style="margin-bottom:3px;">🔹 $1</li>')
+          .replace(/^\s*[\-*]\s+(.*?)$/gm, '<li style="margin-bottom:3px;">🔹 $1</li>')
           .replace(/\n\n/g, '<div style="height:6px;"></div>')
           .replace(/\n/g, '<br>');
 
