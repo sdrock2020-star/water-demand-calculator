@@ -806,8 +806,6 @@
       </div>
     </div>
   </div>
-
-<!-- Optimization of Crop Planning Modal -->
 <div id="optimizationModal" class="modal-overlay">
   <div class="modal-container" style="max-width: 1100px;">
     <div class="modal-header">
@@ -844,7 +842,6 @@
             </tr>
           </thead>
           <tbody id="opt-table-body">
-            <!-- Dynamically Injected Rows -->
           </tbody>
         </table>
       </div>
@@ -940,7 +937,6 @@
     </div>
   </div>
 
-  <!-- Water Transfer Monthly Data Modal Popup -->
   <div id="transferModal" class="modal-overlay">
     <div class="modal-container" style="max-width: 550px;">
       <div class="modal-header">
@@ -1130,13 +1126,11 @@
     "gunduribadi": { annual_m3: 535004, monthly: {"Jan": 34499, "Feb": 105308, "Mar": 103650, "Apr": 77135, "May": 30034, "Jun": 54971, "Jul": 328656, "Aug": 297361, "Sep": 133763, "Oct": 106345, "Nov": 184927, "Dec": 194397} }
   };
 
-// 1. Define the reusable Odagaon arrays FIRST
   const odagaon_rain_mm = [8.3, 25.6, 23.8, 39.2, 108.3, 201.5, 300.8, 416.7, 260.1, 142.1, 36.2, 10.7];
   const odagaon_rain_m3 = [41834.8, 128663.7, 119504.2, 197100.9, 543992.3, 1012442.0, 1511116.5, 2093187.2, 1306547.3, 713698.3, 181963.4, 53712.7];
   const odagaon_runoff_m3 = [0.0, 6223.6, 23951.1, 5470.1, 101637.2, 191826.2, 445162.8, 790943.4, 386912.2, 197073.0, 45836.9, 379.6];
   const odagaon_net_m3 = [114989.7, 0.0, 0.0, 0.0, 0.0, 439847.0, 595160.0, 718354.0, 732072.0, 722212.0, 429311.6, 317179.7];
 
-  // 2. Safely assign them inside the main object
   const RWH_BACKEND_DATA = {
     rainfall_mm: {
       "Badagarada": [5.2, 24.6, 27.0, 39.0, 115.1, 201.9, 310.1, 441.1, 270.8, 141.7, 45.9, 11.6],
@@ -1463,9 +1457,6 @@
   return supplyArr.map((supRaw, i) => {
     const sup = Math.max(0, Number(supRaw) || 0);
     const dem = Math.max(0, Number(demandArr?.[i]) || 0);
-    
-    // Pure dynamic calculation: Net Supply is strictly (Supply - Demand)
-    // This ignores the faulty backend arrays completely.
     return Math.max(0, sup - dem);
   });
 }
@@ -1811,8 +1802,6 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
       }
     }
 
-
-// Shared helper: converts GeometryCollection into individual clickable Features if needed
     function normalizeLayerGeoJSON(data, clusterName, labelPrefix) {
       if (data && data.type === "GeometryCollection" && Array.isArray(data.geometries)) {
         return {
@@ -1830,7 +1819,6 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
       return data;
     }
 
-    // 1. Initialize "Ponds / Lakes" layer (Odagaon + Daspalla)
     waterbodiesLayer = L.geoJSON(null, {
       style: { color: '#1e3a8a', weight: 1.8, fillColor: '#1d4ed8', fillOpacity: 0.85 },
       onEachFeature: function(feature, layer) {
@@ -1863,7 +1851,6 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
         .catch(err => console.error(`Could not load ${file.url}:`, err));
     });
 
-// 2. Initialize "Reservoir / Check Dam / MCD" layer (Odagaon + Daspalla)
     mcdLayer = L.geoJSON(null, {
       style: { color: '#0369a1', weight: 2.5, fillColor: '#22d3ee', fillOpacity: 0.9 },
       pointToLayer: function(feature, latlng) {
@@ -2068,7 +2055,6 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
     renderCropPlanningTable();
   }
 
-  // For when the user edits the CWR (mm)
   function handleCwrEdit(rowIndex, inputEl) {
     const selectedMws = document.getElementById('msw-select')?.value || "";
     const defaultCwr = CROP_PLANNING_DATA[rowIndex].cwrMm;
@@ -2097,15 +2083,15 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
 
     const defaultAreaHa = MWS_AGRI_AREA_HA[selectedMws];
     const mwsEdits = customCropAreas[selectedMws] || {};
-    const mwsCwrEdits = customCwrMm[selectedMws] || {}; // Fetch any edited CWR values
+    const mwsCwrEdits = customCwrMm[selectedMws] || {}; 
 
     tbody.innerHTML = CROP_PLANNING_DATA.map((row, idx) => {
       if (filterVal !== "All" && row.season !== filterVal) return "";
 
       const agriAreaHa = (mwsEdits[idx] !== undefined) ? mwsEdits[idx] : defaultAreaHa;
-      const cwrMm = (mwsCwrEdits[idx] !== undefined) ? mwsCwrEdits[idx] : row.cwrMm; // Use the edited CWR or default
+      const cwrMm = (mwsCwrEdits[idx] !== undefined) ? mwsCwrEdits[idx] : row.cwrMm; 
 
-      const cwrM3 = cwrMm * agriAreaHa * 10; // Recalculate everything with dynamic CWR
+      const cwrM3 = cwrMm * agriAreaHa * 10; 
       const availWater = Math.round(lastSeasonalDemands[row.seasonKey] || 0);
       const isDeficit = cwrM3 > availWater;
       const balanceText = isDeficit ? "Deficit" : "Surplus";
@@ -2637,7 +2623,6 @@ function renderOptimizationTable() {
   document.getElementById('opt-total-area').innerText = maxArea.toFixed(2);
   const tbody = document.getElementById('opt-table-body');
   
-  // Track the original index to pull user-edited CWRs
   const seasonCrops = CROP_PLANNING_DATA
     .map((c, i) => ({ ...c, originalIdx: i }))
     .filter(c => c.season === season);
@@ -2651,7 +2636,6 @@ function renderOptimizationTable() {
   seasonCrops.forEach((c, idx) => {
     let allocatedArea = (idx === seasonCrops.length - 1) ? remainderArea.toFixed(2) : baseArea.toFixed(2);
     
-    // Fetch custom CWR if user edited it on the main table, otherwise use default
     const customCwr = (customCwrMm[selectedMws] && customCwrMm[selectedMws][c.originalIdx] !== undefined) 
                       ? customCwrMm[selectedMws][c.originalIdx] 
                       : c.cwrMm;
@@ -2702,13 +2686,11 @@ function calculateOptimization() {
     row.querySelector('.opt-req-m3').innerText = reqM3.toLocaleString('en-IN', { maximumFractionDigits: 0 });
   });
 
-  // Update Total Req column
   const totalReqCell = document.getElementById('opt-total-req-m3');
   if (totalReqCell) {
     totalReqCell.innerText = totalReqM3.toLocaleString('en-IN', { maximumFractionDigits: 0 });
   }
 
-  // Handle Area Warning
   const warningEl = document.getElementById('opt-area-warning');
   if (totalArea > maxArea) {
     const excessArea = totalArea - maxArea;
@@ -2719,7 +2701,6 @@ function calculateOptimization() {
     warningEl.style.display = 'none';
   }
 
-  // Determine Dynamic Status
   let diff = availWater - totalReqM3;
   let pctDiff = availWater > 0 ? (Math.abs(diff) / availWater) * 100 : 100;
 
@@ -2730,27 +2711,22 @@ function calculateOptimization() {
      remarkHtml = `<span style="color:#64748b; font-weight:600;">Waiting for input...</span>`;
   }
   else if (diff >= 0 && pctDiff <= 10) { 
-     // Optimum
      iconHtml = `<i class="fa-solid fa-check" style="color: #10b981;" title="Optimum"></i>`;
      remarkHtml = `<span style="color: #059669; font-weight: 700; display:block; margin-bottom:4px; font-size:1rem;">Optimum Planning</span><span style="color: #475569;">Excellent. You are efficiently utilizing the available water resources.</span>`;
   }
   else if (diff > 0) {
-     // Surplus
      iconHtml = `<i class="fa-solid fa-arrow-up" style="color: #3b82f6;" title="Surplus"></i>`;
      remarkHtml = `<span style="color: #0284c7; font-weight: 700; display:block; margin-bottom:4px; font-size:1rem;">Surplus</span><span style="color: #475569;">You may increase the cropping area safely.</span>`;
   } else {
-     // Deficit
      iconHtml = `<i class="fa-solid fa-arrow-down" style="color: #ef4444;" title="Deficit"></i>`;
      remarkHtml = `<span style="color: #ef4444; font-weight: 700; display:block; margin-bottom:4px; font-size:1rem;">Deficit</span><span style="color: #475569;">Reduce the cropping area or select low-duty crops.</span>`;
   }
 
-  // Inject Remarks Text into the table column
   const remarkCell = document.getElementById('opt-remark-cell');
   if (remarkCell) {
     remarkCell.innerHTML = remarkHtml;
   }
 
-  // Inject Icons next to all area inputs
   const icons = document.querySelectorAll('.opt-status-icon');
   icons.forEach(icon => {
     icon.innerHTML = iconHtml;
@@ -3057,7 +3033,6 @@ window.addEventListener('click', function(e) {
       let currentTrend = charts.surfTrend.data.datasets[0].data;
       
       for (let i = 0; i < 12; i++) {
-        //Formula for reference: L * W * (D - 0.25 - Monthly Loss)
         let monthlyEffectiveDepth = Math.max(0, d - FACTOR_CONSTANT - MONTHLY_DEPTH_LOSS[i]);
         let monthlyVol = Math.round(l * w * monthlyEffectiveDepth);
         
@@ -3369,7 +3344,6 @@ window.addEventListener('click', function(e) {
   ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
     document.addEventListener(evt, resetInactivityTimer, true);
   });
-
   resetInactivityTimer();   
   initCharts();
   calculate();
