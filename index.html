@@ -1,20 +1,15 @@
-<!-- 
-========================================================================
-Project: WATER BUDGETING AND CROP PLANNING DASHBOARD
-Institute: ICAR-Indian Institute of Water Management (IIWM)
-Authors: DR. SUSANTA KUMAR JENA, DR. SAMEER MANDAL, ER. SUBRAT DASH, DR. D. C. SAHOO, DR. R. R. SETHI, DR. S. K. RAUTARAY.
-Copyright (c) 2025-2026 ICAR-IIWM. All rights reserved.
-
-NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) specifically for compatibility with our internal web portal deployment architecture.
-======================================================================== 
---> 
- 
- <!DOCTYPE html>
+  <!DOCTYPE html>
   <html lang="en">
   <head>
   <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=97969fac-80f0-46c0-bd3d-d2b4e17a5c70
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=97969fac-80f0-46c0-bd3d-d2b4e17a5c70
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Water Budget Dashboard - (REWARD Project)</title>
+  <title>Water Budgeting and Crop Planning Dashboard - (REWARD)</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -289,7 +284,7 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
     <div class="logo-box"><img src="left_logo.jpg.png" alt="ICAR-IIWM Logo"></div>
     <div class="title-container">
       <h2><span class="highlight-letter">Re</span>juvenating <span class="highlight-letter">W</span>atersheds for <span class="highlight-letter">A</span>gricultural <span class="highlight-letter">R</span>esilience through Innovative <span class="highlight-letter">D</span>evelopment</h2>
-      <h1>Water Budget Dashboard</h1>
+      <h1>WATER BUDGETING AND CROP PLANNING DASHBOARD</h1>
     </div>
     <div class="logo-box"><img src="top_logo.jpg.png" alt="REWARD Logo"></div>
   </header>
@@ -298,7 +293,7 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
     <div class="left-col">
       <div class="card">
         <div class="filter-group"><label>District</label><select id="district-select"><option value="">Select District</option></select></div>
-        <div class="filter-group"><label>Cluster</label><select id="cluster-select" disabled></select></div>
+        <div class="filter-group"><label>MWS Cluster</label><select id="cluster-select" disabled></select></div>
         <div class="filter-group"><label>Micro-watershed</label><select id="msw-select" disabled></select></div>
         <div class="filter-group"><label>Year</label><select><option>2023-2024</option></select></div>
         <div class="filter-btn-group">
@@ -315,10 +310,10 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
         <ul>
           <li>Domestic Consumption <span id="txt-human">0</span></li>
           <li>Livestock Demand <span id="txt-livestock">0</span></li>
-          <li>Irrigation Req. <span id="txt-irrigation">0</span></li>
+          <li>Crop Water Req. <span id="txt-irrigation">0</span></li>
           <li>Industrial Demand <span id="txt-industry">0</span></li>
-          <li style="margin-top:10px; border-top:1px solid #eee;">Surface Supply <span id="txt-surface">0</span></li>
-          <li>Ground Supply <span id="txt-ground">0</span></li>
+          <li style="margin-top:10px; border-top:1px solid #eee;">Surface Water <span id="txt-surface">0</span></li>
+          <li>Groundwater <span id="txt-ground">0</span></li>
           <li>Net Transfer <span id="txt-transfer">0</span></li>
           <li class="net-status-row">Net Budget Status <span id="txt-net">0</span></li>
         </ul>
@@ -492,21 +487,21 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
       <div class="input-row-dual">
         <label>Ponds / Lakes</label>
         <div class="dual-inputs">
-          <input type="number" id="s-pond-nos" class="calc-input calc-input-sm" value="0" placeholder="Nos">
+          <input type="number" id="s-pond-nos" class="calc-input calc-input-sm readonly-input" value="0" placeholder="Nos" readonly>
           <input type="number" id="s-pond" class="calc-input calc-input-md readonly-input" value="0" placeholder="m³" readonly>
         </div>
       </div>
       <div class="input-row-dual">
         <label>Reservoir / Check Dam / MCD</label>
         <div class="dual-inputs">
-          <input type="number" id="s-res-nos" class="calc-input calc-input-sm" value="0" placeholder="Nos">
+          <input type="number" id="s-res-nos" class="calc-input calc-input-sm readonly-input" value="0" placeholder="Nos" readonly>
           <input type="number" id="s-res" class="calc-input calc-input-md readonly-input" value="0" placeholder="m³" readonly>
         </div>
       </div>
       <div class="input-row-dual">
         <label>River</label>
         <div class="dual-inputs">
-          <input type="number" id="s-riv-nos" class="calc-input calc-input-sm" value="0" placeholder="Nos">
+          <input type="number" id="s-riv-nos" class="calc-input calc-input-sm readonly-input" value="0" placeholder="Nos" readonly>
           <input type="number" id="s-riv" class="calc-input calc-input-md readonly-input" value="0" placeholder="m³" readonly>
         </div>
       </div>
@@ -517,7 +512,7 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
     </div>
 
     <div class="card">
-      <h5 style="color: var(--primary); margin-bottom: 10px;">Ground Water</h5>
+      <h5 style="color: var(--primary); margin-bottom: 10px;">Groundwater</h5>
       <div class="input-row-dual">
         <label>Unconfined Aquifer</label>
         <div class="dual-inputs">
@@ -527,7 +522,7 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
       <input type="hidden" id="g-tube" value="0">
       <input type="hidden" id="g-oth" value="0">
       <div style="margin-top: 52px; padding-top: 8px; border-top: 1px solid var(--border);">
-        <span style="font-size: 0.75rem; font-weight: 600; color: var(--primary); display: block; margin-bottom: 4px;">Monthly Ground Water Storage Trend</span>
+        <span style="font-size: 0.75rem; font-weight: 600; color: var(--primary); display: block; margin-bottom: 4px;">Monthly Groundwater Storage Trend</span>
         <div style="height: 120px; position: relative;"><canvas id="c-ground-trend"></canvas></div>
       </div>
     </div>
@@ -664,7 +659,7 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
           <thead>
             <tr>
               <th style="text-align: left; width: 16%;">Month</th>
-              <th style="text-align: right; color: #0077b6; width: 24%;">Rain (mm)</th>
+              <th style="text-align: right; color: #0077b6; width: 24%;">Rainfall (mm)</th>
               <th style="text-align: right; color: #3b82f6; width: 28%;">Rainfall (m³)</th>
               <th style="text-align: right; color: #10b981; width: 32%;">Runoff (m³)</th>
             </tr>
@@ -681,7 +676,7 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
           <thead>
             <tr>
               <th style="text-align: left; width: 24%;">Season</th>
-              <th style="text-align: right; color: #0077b6; width: 22%;">Rain (mm)</th>
+              <th style="text-align: right; color: #0077b6; width: 22%;">Rainfall (mm)</th>
               <th style="text-align: right; color: #3b82f6; width: 27%;">Rainfall (m³)</th>
               <th style="text-align: right; color: #10b981; width: 27%;">Runoff (m³)</th>
             </tr>
@@ -731,7 +726,7 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
     <div class="card">
       <div class="card-header-flex" style="border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 8px;">
         <h4 class="table-card-title" style="border-bottom: none; padding-bottom: 0; margin-bottom: 0;">
-          Crop Planning Based on Water Availability information Below 🍀
+          Crop Planning Based on Water Availability Information Below 🍀
         </h4>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <label for="crop-season-filter" style="font-size: 0.8rem; font-weight: 600; color: #334155;">Filter by Season:</label>
@@ -790,6 +785,8 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
         <div class="tab-info-content">
           <h4>Contact Information</h4>
           <p><strong>Dr. Susanta Kumar Jena</strong><br>(Principal Scientist) <br>P.I REWARD</p>
+          <p><strong> Email- Susanta.Jena@icar.org.in </strong></p>
+          <p><strong>Mobile no- +91 9437221616</strong></p>
           <p>ICAR - Indian Institute of Water Management, Opposite Rail Vihar, Maitri Vihar, Bhubaneswar, Odisha 751023</p>
         </div>
       </div>
@@ -797,9 +794,12 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
       <div id="team-tab" class="tab-pane">
         <div class="tab-info-content">
           <h4>Research Team</h4>
-          <p>DR. SUSANTA KUMAR JENA (P.I REWARD)</p>
-          <p>DR. SAMEER MANDAL (RA)</p>
-          <p>ER. SUBRAT DASH (YP-1)</p>
+          <p>DR. SUSANTA KUMAR JENA </p>
+          <p>DR. SAMEER MANDAL</p>
+          <p>ER. SUBRAT DASH</p>
+          <p>Dr. D. C. SAHOO</p>
+          <p>Dr. R. R. SETHI</p>
+          <p>Dr. S. K. RAUTARAY</p>
         </div>
       </div>
 
@@ -807,7 +807,7 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
         <div class="tab-info-content">
           <h4>Copyright & Acknowledgments</h4>
           <p>&copy; 2025-2026 ICAR-Indian Institute of Water Management, Bhubaneswar. All Rights Reserved.</p>
-          <p><strong>REWARD Project</strong> - All Rights Reserved.<br><strong>Funding:</strong> The World Bank<br><strong>Implementation:</strong> ICAR-IIWM, Government of India</p>
+          <p><strong>REWARD Project</strong> - All Rights Reserved.<br><strong>Funding:</strong> Government of Odisha<br><strong>Implementation:</strong> ICAR-IIWM, Government of India</p>
         </div>
       </div>
     </div>
@@ -935,7 +935,7 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
         </div>
 
         <div class="result-box">
-          <span>Calculated Annual Total:</span>
+          <span>Annual Total:</span>
           <span id="ind-calc-annual-volume">0 m³</span>
         </div>
       </div>
@@ -980,7 +980,7 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
         </div>
 
         <div class="result-box">
-          <span>Calculated Annual Total:</span>
+          <span>Annual Total:</span>
           <span id="trans-calc-annual-volume">0 m³</span>
         </div>
       </div>
@@ -1043,10 +1043,6 @@ NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) s
   </div>
 
   <script>
-/**
- * CORE DATA & APPLICATION LOGIC
- * Dataset provided by ICAR-IIWM research.
- */
   Chart.defaults.devicePixelRatio = Math.max(window.devicePixelRatio || 1, 2);
   Chart.defaults.font.family = "'Poppins', sans-serif";
 
@@ -1926,6 +1922,7 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
   function clearDataFieldsOnly() {
     isDataSubmitted=false;
     customCropAreas = {};
+    customCwrMm = {};
     const cropFilter = document.getElementById('crop-season-filter');
     if (cropFilter) cropFilter.value = "All";
 
@@ -2006,6 +2003,7 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
 
   let lastSeasonalDemands = { kharif: 0, rabi: 0, summer: 0 };
   let customCropAreas = {};
+  let customCwrMm = {}; 
   let isDataSubmitted=false;
 
 
@@ -2076,6 +2074,22 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
     renderCropPlanningTable();
   }
 
+  // For when the user edits the CWR (mm)
+  function handleCwrEdit(rowIndex, inputEl) {
+    const selectedMws = document.getElementById('msw-select')?.value || "";
+    const defaultCwr = CROP_PLANNING_DATA[rowIndex].cwrMm;
+    
+    let val = parseFloat(inputEl.value);
+    if (isNaN(val) || val < 0) {
+      val = defaultCwr;
+    }
+
+    if (!customCwrMm[selectedMws]) customCwrMm[selectedMws] = {};
+    customCwrMm[selectedMws][rowIndex] = val;
+
+    renderCropPlanningTable();
+  }
+
   function renderCropPlanningTable() {
     const filterVal = document.getElementById('crop-season-filter')?.value || "All";
     const selectedMws = document.getElementById('msw-select')?.value || "";
@@ -2089,18 +2103,22 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
 
     const defaultAreaHa = MWS_AGRI_AREA_HA[selectedMws];
     const mwsEdits = customCropAreas[selectedMws] || {};
+    const mwsCwrEdits = customCwrMm[selectedMws] || {}; // Fetch any edited CWR values
 
     tbody.innerHTML = CROP_PLANNING_DATA.map((row, idx) => {
       if (filterVal !== "All" && row.season !== filterVal) return "";
 
       const agriAreaHa = (mwsEdits[idx] !== undefined) ? mwsEdits[idx] : defaultAreaHa;
-      const cwrM3 = row.cwrMm * agriAreaHa * 10;
+      const cwrMm = (mwsCwrEdits[idx] !== undefined) ? mwsCwrEdits[idx] : row.cwrMm; // Use the edited CWR or default
+
+      const cwrM3 = cwrMm * agriAreaHa * 10; // Recalculate everything with dynamic CWR
       const availWater = Math.round(lastSeasonalDemands[row.seasonKey] || 0);
       const isDeficit = cwrM3 > availWater;
       const balanceText = isDeficit ? "Deficit" : "Surplus";
       const balanceColor = isDeficit ? "#ef4444" : "#10b981";
-      const netAreaHa = isDeficit ? (availWater / (row.cwrMm * 10)) : agriAreaHa;
+      const netAreaHa = isDeficit ? (availWater / (cwrMm * 10)) : agriAreaHa; 
       const netAreaPct = defaultAreaHa > 0 ? ((netAreaHa / defaultAreaHa) * 100).toFixed(2) : "0.00";
+      
       let advisory = "";
       if (agriAreaHa > 0) {
         advisory = isDeficit
@@ -2111,10 +2129,16 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
         <tr>
           <td style="font-weight: 600;">${row.season}</td>
           <td>${row.crop}</td>
-          <td style="text-align: right;">${row.cwrMm}</td>
           <td style="text-align: right;">
             <input type="number" step="0.1" min="0" value="${cwrMm}"
               onchange="handleCwrEdit(${idx}, this)"
+              onkeydown="if(event.key === 'Enter') this.blur();"
+              style="width: 78px; padding: 3px 5px; text-align: right; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem; font-weight: 600; color: #0f172a;">
+          </td>
+          <td style="text-align: right;">
+            <input type="number" step="0.01" min="0" value="${agriAreaHa.toFixed(2)}"
+              onchange="handleCropAreaEdit(${idx}, this)"
+              onkeydown="if(event.key === 'Enter') this.blur();"
               style="width: 78px; padding: 3px 5px; text-align: right; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem; font-weight: 600; color: #0f172a;">
           </td>
           <td style="text-align: right;">${cwrM3.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
@@ -2272,6 +2296,7 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
     document.getElementById('msw-select').innerHTML = "";
     document.getElementById('msw-select').disabled = true;
     customCropAreas = {};
+    customCwrMm = {};
     const cropFilter = document.getElementById('crop-season-filter');
     if (cropFilter) cropFilter.value = "All";
 
@@ -2620,7 +2645,11 @@ function renderOptimizationTable() {
   document.getElementById('opt-total-area').innerText = maxArea.toFixed(2);
   const tbody = document.getElementById('opt-table-body');
   
-  const seasonCrops = CROP_PLANNING_DATA.filter(c => c.season === season);
+  // Track the original index to pull user-edited CWRs
+  const seasonCrops = CROP_PLANNING_DATA
+    .map((c, i) => ({ ...c, originalIdx: i }))
+    .filter(c => c.season === season);
+    
   const availWater = Math.round(lastSeasonalDemands[season.toLowerCase()] || 0);
 
   let baseArea = Math.floor((maxArea / seasonCrops.length) * 100) / 100;
@@ -2629,15 +2658,20 @@ function renderOptimizationTable() {
   let html = '';
   seasonCrops.forEach((c, idx) => {
     let allocatedArea = (idx === seasonCrops.length - 1) ? remainderArea.toFixed(2) : baseArea.toFixed(2);
+    
+    // Fetch custom CWR if user edited it on the main table, otherwise use default
+    const customCwr = (customCwrMm[selectedMws] && customCwrMm[selectedMws][c.originalIdx] !== undefined) 
+                      ? customCwrMm[selectedMws][c.originalIdx] 
+                      : c.cwrMm;
 
     html += `
       <tr>
         <td style="font-weight: 600; font-size: 0.8rem; padding: 6px;">${c.crop}</td>
         <td style="text-align: center; padding: 6px; white-space: nowrap;">
-          <input type="number" min="0" step="0.01" class="opt-area-input" data-cwrmm="${c.cwrMm}" value="${allocatedArea}" placeholder="0" oninput="calculateOptimization()" style="width: 75px; padding: 4px; text-align: right; border: 1px solid var(--border); border-radius: 4px; font-weight: 600;">
+          <input type="number" min="0" step="0.01" class="opt-area-input" data-cwrmm="${customCwr}" value="${allocatedArea}" placeholder="0" oninput="calculateOptimization()" style="width: 75px; padding: 4px; text-align: right; border: 1px solid var(--border); border-radius: 4px; font-weight: 600;">
           <span class="opt-status-icon" style="display: inline-block; width: 16px; margin-left: 6px; font-size: 1rem; vertical-align: middle;"></span>
         </td>
-        <td style="text-align: right; padding: 6px;">${c.cwrMm}</td>
+        <td style="text-align: right; padding: 6px;">${customCwr}</td>
         <td style="text-align: right; padding: 6px; font-weight: 600; color: #475569;" class="opt-req-m3">0</td>
         
         ${idx === 0 ? `<td rowspan="${seasonCrops.length}" style="text-align: center; vertical-align: middle; font-weight: 700; font-size: 1.05rem; color: #0369a1; border-left: 2px solid #e2e8f0; border-right: 2px solid #e2e8f0;" id="opt-total-req-m3">0</td>` : ''}
@@ -2715,7 +2749,7 @@ function calculateOptimization() {
   } else {
      // Deficit
      iconHtml = `<i class="fa-solid fa-arrow-down" style="color: #ef4444;" title="Deficit"></i>`;
-     remarkHtml = `<span style="color: #ef4444; font-weight: 700; display:block; margin-bottom:4px; font-size:1rem;">Deficit</span><span style="color: #475569;">Decrease the cropping area or select low-duty crops.</span>`;
+     remarkHtml = `<span style="color: #ef4444; font-weight: 700; display:block; margin-bottom:4px; font-size:1rem;">Deficit</span><span style="color: #475569;">Reduce the cropping area or select low-duty crops.</span>`;
   }
 
   // Inject Remarks Text into the table column
@@ -2793,7 +2827,7 @@ window.addEventListener('click', function(e) {
       type: 'line',
       data: {
         labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-        datasets: [{ label: 'Ground Water Storage (m³)', data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 2 }]
+        datasets: [{ label: 'Groundwater Storage (m³)', data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 2 }]
       },
       options: {
         responsive: true,
