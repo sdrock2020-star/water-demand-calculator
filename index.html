@@ -1,9 +1,20 @@
-  <!DOCTYPE html>
+<!-- 
+========================================================================
+Project: WATER BUDGETING AND CROP PLANNING DASHBOARD
+Institute: ICAR-Indian Institute of Water Management (IIWM)
+Authors: DR. SUSANTA KUMAR JENA, DR. SAMEER MANDAL, ER. SUBRAT DASH, DR. D. C. SAHOO, DR. R. R. SETHI, DR. S. K. RAUTARAY.
+Copyright (c) 2025-2026 ICAR-IIWM. All rights reserved.
+
+NOTE: This file has been bundled into a single document (HTML/CSS/JS combined) specifically for compatibility with our internal web portal deployment architecture.
+======================================================================== 
+--> 
+ 
+ <!DOCTYPE html>
   <html lang="en">
   <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Water Budgeting and Crop Planning Dashboard - (REWARD)</title>
+  <title>Water Budget Dashboard - (REWARD Project)</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -278,7 +289,7 @@
     <div class="logo-box"><img src="left_logo.jpg.png" alt="ICAR-IIWM Logo"></div>
     <div class="title-container">
       <h2><span class="highlight-letter">Re</span>juvenating <span class="highlight-letter">W</span>atersheds for <span class="highlight-letter">A</span>gricultural <span class="highlight-letter">R</span>esilience through Innovative <span class="highlight-letter">D</span>evelopment</h2>
-      <h1>WATER BUDGETING AND CROP PLANNING DASHBOARD</h1>
+      <h1>Water Budget Dashboard</h1>
     </div>
     <div class="logo-box"><img src="top_logo.jpg.png" alt="REWARD Logo"></div>
   </header>
@@ -287,7 +298,7 @@
     <div class="left-col">
       <div class="card">
         <div class="filter-group"><label>District</label><select id="district-select"><option value="">Select District</option></select></div>
-        <div class="filter-group"><label>MWS Cluster</label><select id="cluster-select" disabled></select></div>
+        <div class="filter-group"><label>Cluster</label><select id="cluster-select" disabled></select></div>
         <div class="filter-group"><label>Micro-watershed</label><select id="msw-select" disabled></select></div>
         <div class="filter-group"><label>Year</label><select><option>2023-2024</option></select></div>
         <div class="filter-btn-group">
@@ -304,10 +315,10 @@
         <ul>
           <li>Domestic Consumption <span id="txt-human">0</span></li>
           <li>Livestock Demand <span id="txt-livestock">0</span></li>
-          <li>Crop Water Req. <span id="txt-irrigation">0</span></li>
+          <li>Irrigation Req. <span id="txt-irrigation">0</span></li>
           <li>Industrial Demand <span id="txt-industry">0</span></li>
-          <li style="margin-top:10px; border-top:1px solid #eee;">Surface Water <span id="txt-surface">0</span></li>
-          <li>Groundwater <span id="txt-ground">0</span></li>
+          <li style="margin-top:10px; border-top:1px solid #eee;">Surface Supply <span id="txt-surface">0</span></li>
+          <li>Ground Supply <span id="txt-ground">0</span></li>
           <li>Net Transfer <span id="txt-transfer">0</span></li>
           <li class="net-status-row">Net Budget Status <span id="txt-net">0</span></li>
         </ul>
@@ -481,21 +492,21 @@
       <div class="input-row-dual">
         <label>Ponds / Lakes</label>
         <div class="dual-inputs">
-          <input type="number" id="s-pond-nos" class="calc-input calc-input-sm readonly-input" value="0" placeholder="Nos" readonly>
+          <input type="number" id="s-pond-nos" class="calc-input calc-input-sm" value="0" placeholder="Nos">
           <input type="number" id="s-pond" class="calc-input calc-input-md readonly-input" value="0" placeholder="m³" readonly>
         </div>
       </div>
       <div class="input-row-dual">
         <label>Reservoir / Check Dam / MCD</label>
         <div class="dual-inputs">
-          <input type="number" id="s-res-nos" class="calc-input calc-input-sm readonly-input" value="0" placeholder="Nos" readonly>
+          <input type="number" id="s-res-nos" class="calc-input calc-input-sm" value="0" placeholder="Nos">
           <input type="number" id="s-res" class="calc-input calc-input-md readonly-input" value="0" placeholder="m³" readonly>
         </div>
       </div>
       <div class="input-row-dual">
         <label>River</label>
         <div class="dual-inputs">
-          <input type="number" id="s-riv-nos" class="calc-input calc-input-sm readonly-input" value="0" placeholder="Nos" readonly>
+          <input type="number" id="s-riv-nos" class="calc-input calc-input-sm" value="0" placeholder="Nos">
           <input type="number" id="s-riv" class="calc-input calc-input-md readonly-input" value="0" placeholder="m³" readonly>
         </div>
       </div>
@@ -506,7 +517,7 @@
     </div>
 
     <div class="card">
-      <h5 style="color: var(--primary); margin-bottom: 10px;">Groundwater</h5>
+      <h5 style="color: var(--primary); margin-bottom: 10px;">Ground Water</h5>
       <div class="input-row-dual">
         <label>Unconfined Aquifer</label>
         <div class="dual-inputs">
@@ -516,7 +527,7 @@
       <input type="hidden" id="g-tube" value="0">
       <input type="hidden" id="g-oth" value="0">
       <div style="margin-top: 52px; padding-top: 8px; border-top: 1px solid var(--border);">
-        <span style="font-size: 0.75rem; font-weight: 600; color: var(--primary); display: block; margin-bottom: 4px;">Monthly Groundwater Storage Trend</span>
+        <span style="font-size: 0.75rem; font-weight: 600; color: var(--primary); display: block; margin-bottom: 4px;">Monthly Ground Water Storage Trend</span>
         <div style="height: 120px; position: relative;"><canvas id="c-ground-trend"></canvas></div>
       </div>
     </div>
@@ -653,7 +664,7 @@
           <thead>
             <tr>
               <th style="text-align: left; width: 16%;">Month</th>
-              <th style="text-align: right; color: #0077b6; width: 24%;">Rainfall (mm)</th>
+              <th style="text-align: right; color: #0077b6; width: 24%;">Rain (mm)</th>
               <th style="text-align: right; color: #3b82f6; width: 28%;">Rainfall (m³)</th>
               <th style="text-align: right; color: #10b981; width: 32%;">Runoff (m³)</th>
             </tr>
@@ -670,7 +681,7 @@
           <thead>
             <tr>
               <th style="text-align: left; width: 24%;">Season</th>
-              <th style="text-align: right; color: #0077b6; width: 22%;">Rainfall (mm)</th>
+              <th style="text-align: right; color: #0077b6; width: 22%;">Rain (mm)</th>
               <th style="text-align: right; color: #3b82f6; width: 27%;">Rainfall (m³)</th>
               <th style="text-align: right; color: #10b981; width: 27%;">Runoff (m³)</th>
             </tr>
@@ -720,7 +731,7 @@
     <div class="card">
       <div class="card-header-flex" style="border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 8px;">
         <h4 class="table-card-title" style="border-bottom: none; padding-bottom: 0; margin-bottom: 0;">
-          Crop Planning Based on Water Availability Information Below 🍀
+          Crop Planning Based on Water Availability information Below 🍀
         </h4>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <label for="crop-season-filter" style="font-size: 0.8rem; font-weight: 600; color: #334155;">Filter by Season:</label>
@@ -779,8 +790,6 @@
         <div class="tab-info-content">
           <h4>Contact Information</h4>
           <p><strong>Dr. Susanta Kumar Jena</strong><br>(Principal Scientist) <br>P.I REWARD</p>
-          <p><strong> Email- Susanta.Jena@icar.org.in </strong></p>
-          <p><strong>Mobile no- +91 9437221616</strong></p>
           <p>ICAR - Indian Institute of Water Management, Opposite Rail Vihar, Maitri Vihar, Bhubaneswar, Odisha 751023</p>
         </div>
       </div>
@@ -788,12 +797,9 @@
       <div id="team-tab" class="tab-pane">
         <div class="tab-info-content">
           <h4>Research Team</h4>
-          <p>DR. SUSANTA KUMAR JENA </p>
-          <p>DR. SAMEER MANDAL</p>
-          <p>ER. SUBRAT DASH</p>
-          <p>Dr. D. C. SAHOO</p>
-          <p>Dr. R. R. SETHI</p>
-          <p>Dr. S. K. RAUTARAY</p>
+          <p>DR. SUSANTA KUMAR JENA (P.I REWARD)</p>
+          <p>DR. SAMEER MANDAL (RA)</p>
+          <p>ER. SUBRAT DASH (YP-1)</p>
         </div>
       </div>
 
@@ -801,11 +807,13 @@
         <div class="tab-info-content">
           <h4>Copyright & Acknowledgments</h4>
           <p>&copy; 2025-2026 ICAR-Indian Institute of Water Management, Bhubaneswar. All Rights Reserved.</p>
-          <p><strong>REWARD Project</strong> - All Rights Reserved.<br><strong>Funding:</strong> Government of Odisha<br><strong>Implementation:</strong> ICAR-IIWM, Government of India</p>
+          <p><strong>REWARD Project</strong> - All Rights Reserved.<br><strong>Funding:</strong> The World Bank<br><strong>Implementation:</strong> ICAR-IIWM, Government of India</p>
         </div>
       </div>
     </div>
   </div>
+
+<!-- Optimization of Crop Planning Modal -->
 <div id="optimizationModal" class="modal-overlay">
   <div class="modal-container" style="max-width: 1100px;">
     <div class="modal-header">
@@ -842,6 +850,7 @@
             </tr>
           </thead>
           <tbody id="opt-table-body">
+            <!-- Dynamically Injected Rows -->
           </tbody>
         </table>
       </div>
@@ -926,7 +935,7 @@
         </div>
 
         <div class="result-box">
-          <span>Annual Total:</span>
+          <span>Calculated Annual Total:</span>
           <span id="ind-calc-annual-volume">0 m³</span>
         </div>
       </div>
@@ -937,6 +946,7 @@
     </div>
   </div>
 
+  <!-- Water Transfer Monthly Data Modal Popup -->
   <div id="transferModal" class="modal-overlay">
     <div class="modal-container" style="max-width: 550px;">
       <div class="modal-header">
@@ -970,7 +980,7 @@
         </div>
 
         <div class="result-box">
-          <span>Annual Total:</span>
+          <span>Calculated Annual Total:</span>
           <span id="trans-calc-annual-volume">0 m³</span>
         </div>
       </div>
@@ -1033,6 +1043,10 @@
   </div>
 
   <script>
+/**
+ * CORE DATA & APPLICATION LOGIC
+ * Dataset provided by ICAR-IIWM research.
+ */
   Chart.defaults.devicePixelRatio = Math.max(window.devicePixelRatio || 1, 2);
   Chart.defaults.font.family = "'Poppins', sans-serif";
 
@@ -1126,11 +1140,13 @@
     "gunduribadi": { annual_m3: 535004, monthly: {"Jan": 34499, "Feb": 105308, "Mar": 103650, "Apr": 77135, "May": 30034, "Jun": 54971, "Jul": 328656, "Aug": 297361, "Sep": 133763, "Oct": 106345, "Nov": 184927, "Dec": 194397} }
   };
 
+// 1. Define the reusable Odagaon arrays FIRST
   const odagaon_rain_mm = [8.3, 25.6, 23.8, 39.2, 108.3, 201.5, 300.8, 416.7, 260.1, 142.1, 36.2, 10.7];
   const odagaon_rain_m3 = [41834.8, 128663.7, 119504.2, 197100.9, 543992.3, 1012442.0, 1511116.5, 2093187.2, 1306547.3, 713698.3, 181963.4, 53712.7];
   const odagaon_runoff_m3 = [0.0, 6223.6, 23951.1, 5470.1, 101637.2, 191826.2, 445162.8, 790943.4, 386912.2, 197073.0, 45836.9, 379.6];
   const odagaon_net_m3 = [114989.7, 0.0, 0.0, 0.0, 0.0, 439847.0, 595160.0, 718354.0, 732072.0, 722212.0, 429311.6, 317179.7];
 
+  // 2. Safely assign them inside the main object
   const RWH_BACKEND_DATA = {
     rainfall_mm: {
       "Badagarada": [5.2, 24.6, 27.0, 39.0, 115.1, 201.9, 310.1, 441.1, 270.8, 141.7, 45.9, 11.6],
@@ -1457,6 +1473,9 @@
   return supplyArr.map((supRaw, i) => {
     const sup = Math.max(0, Number(supRaw) || 0);
     const dem = Math.max(0, Number(demandArr?.[i]) || 0);
+    
+    // Pure dynamic calculation: Net Supply is strictly (Supply - Demand)
+    // This ignores the faulty backend arrays completely.
     return Math.max(0, sup - dem);
   });
 }
@@ -1802,6 +1821,8 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
       }
     }
 
+
+// Shared helper: converts GeometryCollection into individual clickable Features if needed
     function normalizeLayerGeoJSON(data, clusterName, labelPrefix) {
       if (data && data.type === "GeometryCollection" && Array.isArray(data.geometries)) {
         return {
@@ -1819,6 +1840,7 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
       return data;
     }
 
+    // 1. Initialize "Ponds / Lakes" layer (Odagaon + Daspalla)
     waterbodiesLayer = L.geoJSON(null, {
       style: { color: '#1e3a8a', weight: 1.8, fillColor: '#1d4ed8', fillOpacity: 0.85 },
       onEachFeature: function(feature, layer) {
@@ -1851,6 +1873,7 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
         .catch(err => console.error(`Could not load ${file.url}:`, err));
     });
 
+// 2. Initialize "Reservoir / Check Dam / MCD" layer (Odagaon + Daspalla)
     mcdLayer = L.geoJSON(null, {
       style: { color: '#0369a1', weight: 2.5, fillColor: '#22d3ee', fillOpacity: 0.9 },
       pointToLayer: function(feature, latlng) {
@@ -1903,7 +1926,6 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
   function clearDataFieldsOnly() {
     isDataSubmitted=false;
     customCropAreas = {};
-    customCwrMm = {};
     const cropFilter = document.getElementById('crop-season-filter');
     if (cropFilter) cropFilter.value = "All";
 
@@ -1984,7 +2006,6 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
 
   let lastSeasonalDemands = { kharif: 0, rabi: 0, summer: 0 };
   let customCropAreas = {};
-  let customCwrMm = {}; 
   let isDataSubmitted=false;
 
 
@@ -2055,21 +2076,6 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
     renderCropPlanningTable();
   }
 
-  function handleCwrEdit(rowIndex, inputEl) {
-    const selectedMws = document.getElementById('msw-select')?.value || "";
-    const defaultCwr = CROP_PLANNING_DATA[rowIndex].cwrMm;
-    
-    let val = parseFloat(inputEl.value);
-    if (isNaN(val) || val < 0) {
-      val = defaultCwr;
-    }
-
-    if (!customCwrMm[selectedMws]) customCwrMm[selectedMws] = {};
-    customCwrMm[selectedMws][rowIndex] = val;
-
-    renderCropPlanningTable();
-  }
-
   function renderCropPlanningTable() {
     const filterVal = document.getElementById('crop-season-filter')?.value || "All";
     const selectedMws = document.getElementById('msw-select')?.value || "";
@@ -2083,22 +2089,18 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
 
     const defaultAreaHa = MWS_AGRI_AREA_HA[selectedMws];
     const mwsEdits = customCropAreas[selectedMws] || {};
-    const mwsCwrEdits = customCwrMm[selectedMws] || {}; 
 
     tbody.innerHTML = CROP_PLANNING_DATA.map((row, idx) => {
       if (filterVal !== "All" && row.season !== filterVal) return "";
 
       const agriAreaHa = (mwsEdits[idx] !== undefined) ? mwsEdits[idx] : defaultAreaHa;
-      const cwrMm = (mwsCwrEdits[idx] !== undefined) ? mwsCwrEdits[idx] : row.cwrMm; 
-
-      const cwrM3 = cwrMm * agriAreaHa * 10; 
+      const cwrM3 = row.cwrMm * agriAreaHa * 10;
       const availWater = Math.round(lastSeasonalDemands[row.seasonKey] || 0);
       const isDeficit = cwrM3 > availWater;
       const balanceText = isDeficit ? "Deficit" : "Surplus";
       const balanceColor = isDeficit ? "#ef4444" : "#10b981";
-      const netAreaHa = isDeficit ? (availWater / (cwrMm * 10)) : agriAreaHa; 
+      const netAreaHa = isDeficit ? (availWater / (row.cwrMm * 10)) : agriAreaHa;
       const netAreaPct = defaultAreaHa > 0 ? ((netAreaHa / defaultAreaHa) * 100).toFixed(2) : "0.00";
-      
       let advisory = "";
       if (agriAreaHa > 0) {
         advisory = isDeficit
@@ -2109,14 +2111,10 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
         <tr>
           <td style="font-weight: 600;">${row.season}</td>
           <td>${row.crop}</td>
+          <td style="text-align: right;">${row.cwrMm}</td>
           <td style="text-align: right;">
             <input type="number" step="0.1" min="0" value="${cwrMm}"
-              oninput="handleCwrEdit(${idx}, this)"
-              style="width: 78px; padding: 3px 5px; text-align: right; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem; font-weight: 600; color: #0f172a;">
-          </td>
-          <td style="text-align: right;">
-            <input type="number" step="0.01" min="0" value="${agriAreaHa.toFixed(2)}"
-              oninput="handleCropAreaEdit(${idx}, this)"
+              onchange="handleCwrEdit(${idx}, this)"
               style="width: 78px; padding: 3px 5px; text-align: right; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.78rem; font-weight: 600; color: #0f172a;">
           </td>
           <td style="text-align: right;">${cwrM3.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
@@ -2274,7 +2272,6 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
     document.getElementById('msw-select').innerHTML = "";
     document.getElementById('msw-select').disabled = true;
     customCropAreas = {};
-    customCwrMm = {};
     const cropFilter = document.getElementById('crop-season-filter');
     if (cropFilter) cropFilter.value = "All";
 
@@ -2623,10 +2620,7 @@ function renderOptimizationTable() {
   document.getElementById('opt-total-area').innerText = maxArea.toFixed(2);
   const tbody = document.getElementById('opt-table-body');
   
-  const seasonCrops = CROP_PLANNING_DATA
-    .map((c, i) => ({ ...c, originalIdx: i }))
-    .filter(c => c.season === season);
-    
+  const seasonCrops = CROP_PLANNING_DATA.filter(c => c.season === season);
   const availWater = Math.round(lastSeasonalDemands[season.toLowerCase()] || 0);
 
   let baseArea = Math.floor((maxArea / seasonCrops.length) * 100) / 100;
@@ -2635,19 +2629,15 @@ function renderOptimizationTable() {
   let html = '';
   seasonCrops.forEach((c, idx) => {
     let allocatedArea = (idx === seasonCrops.length - 1) ? remainderArea.toFixed(2) : baseArea.toFixed(2);
-    
-    const customCwr = (customCwrMm[selectedMws] && customCwrMm[selectedMws][c.originalIdx] !== undefined) 
-                      ? customCwrMm[selectedMws][c.originalIdx] 
-                      : c.cwrMm;
 
     html += `
       <tr>
         <td style="font-weight: 600; font-size: 0.8rem; padding: 6px;">${c.crop}</td>
         <td style="text-align: center; padding: 6px; white-space: nowrap;">
-          <input type="number" min="0" step="0.01" class="opt-area-input" data-cwrmm="${customCwr}" value="${allocatedArea}" placeholder="0" oninput="calculateOptimization()" style="width: 75px; padding: 4px; text-align: right; border: 1px solid var(--border); border-radius: 4px; font-weight: 600;">
+          <input type="number" min="0" step="0.01" class="opt-area-input" data-cwrmm="${c.cwrMm}" value="${allocatedArea}" placeholder="0" oninput="calculateOptimization()" style="width: 75px; padding: 4px; text-align: right; border: 1px solid var(--border); border-radius: 4px; font-weight: 600;">
           <span class="opt-status-icon" style="display: inline-block; width: 16px; margin-left: 6px; font-size: 1rem; vertical-align: middle;"></span>
         </td>
-        <td style="text-align: right; padding: 6px;">${customCwr}</td>
+        <td style="text-align: right; padding: 6px;">${c.cwrMm}</td>
         <td style="text-align: right; padding: 6px; font-weight: 600; color: #475569;" class="opt-req-m3">0</td>
         
         ${idx === 0 ? `<td rowspan="${seasonCrops.length}" style="text-align: center; vertical-align: middle; font-weight: 700; font-size: 1.05rem; color: #0369a1; border-left: 2px solid #e2e8f0; border-right: 2px solid #e2e8f0;" id="opt-total-req-m3">0</td>` : ''}
@@ -2686,11 +2676,13 @@ function calculateOptimization() {
     row.querySelector('.opt-req-m3').innerText = reqM3.toLocaleString('en-IN', { maximumFractionDigits: 0 });
   });
 
+  // Update Total Req column
   const totalReqCell = document.getElementById('opt-total-req-m3');
   if (totalReqCell) {
     totalReqCell.innerText = totalReqM3.toLocaleString('en-IN', { maximumFractionDigits: 0 });
   }
 
+  // Handle Area Warning
   const warningEl = document.getElementById('opt-area-warning');
   if (totalArea > maxArea) {
     const excessArea = totalArea - maxArea;
@@ -2701,6 +2693,7 @@ function calculateOptimization() {
     warningEl.style.display = 'none';
   }
 
+  // Determine Dynamic Status
   let diff = availWater - totalReqM3;
   let pctDiff = availWater > 0 ? (Math.abs(diff) / availWater) * 100 : 100;
 
@@ -2711,22 +2704,27 @@ function calculateOptimization() {
      remarkHtml = `<span style="color:#64748b; font-weight:600;">Waiting for input...</span>`;
   }
   else if (diff >= 0 && pctDiff <= 10) { 
+     // Optimum
      iconHtml = `<i class="fa-solid fa-check" style="color: #10b981;" title="Optimum"></i>`;
      remarkHtml = `<span style="color: #059669; font-weight: 700; display:block; margin-bottom:4px; font-size:1rem;">Optimum Planning</span><span style="color: #475569;">Excellent. You are efficiently utilizing the available water resources.</span>`;
   }
   else if (diff > 0) {
+     // Surplus
      iconHtml = `<i class="fa-solid fa-arrow-up" style="color: #3b82f6;" title="Surplus"></i>`;
      remarkHtml = `<span style="color: #0284c7; font-weight: 700; display:block; margin-bottom:4px; font-size:1rem;">Surplus</span><span style="color: #475569;">You may increase the cropping area safely.</span>`;
   } else {
+     // Deficit
      iconHtml = `<i class="fa-solid fa-arrow-down" style="color: #ef4444;" title="Deficit"></i>`;
-     remarkHtml = `<span style="color: #ef4444; font-weight: 700; display:block; margin-bottom:4px; font-size:1rem;">Deficit</span><span style="color: #475569;">Reduce the cropping area or select low-duty crops.</span>`;
+     remarkHtml = `<span style="color: #ef4444; font-weight: 700; display:block; margin-bottom:4px; font-size:1rem;">Deficit</span><span style="color: #475569;">Decrease the cropping area or select low-duty crops.</span>`;
   }
 
+  // Inject Remarks Text into the table column
   const remarkCell = document.getElementById('opt-remark-cell');
   if (remarkCell) {
     remarkCell.innerHTML = remarkHtml;
   }
 
+  // Inject Icons next to all area inputs
   const icons = document.querySelectorAll('.opt-status-icon');
   icons.forEach(icon => {
     icon.innerHTML = iconHtml;
@@ -2795,7 +2793,7 @@ window.addEventListener('click', function(e) {
       type: 'line',
       data: {
         labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-        datasets: [{ label: 'Groundwater Storage (m³)', data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 2 }]
+        datasets: [{ label: 'Ground Water Storage (m³)', data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 2 }]
       },
       options: {
         responsive: true,
@@ -3033,6 +3031,7 @@ window.addEventListener('click', function(e) {
       let currentTrend = charts.surfTrend.data.datasets[0].data;
       
       for (let i = 0; i < 12; i++) {
+        //Formula for reference: L * W * (D - 0.25 - Monthly Loss)
         let monthlyEffectiveDepth = Math.max(0, d - FACTOR_CONSTANT - MONTHLY_DEPTH_LOSS[i]);
         let monthlyVol = Math.round(l * w * monthlyEffectiveDepth);
         
@@ -3344,6 +3343,7 @@ window.addEventListener('click', function(e) {
   ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
     document.addEventListener(evt, resetInactivityTimer, true);
   });
+
   resetInactivityTimer();   
   initCharts();
   calculate();
