@@ -1805,8 +1805,6 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
       }
     }
 
-
-// Shared helper: converts GeometryCollection into individual clickable Features if needed
     function normalizeLayerGeoJSON(data, clusterName, labelPrefix) {
       if (data && data.type === "GeometryCollection" && Array.isArray(data.geometries)) {
         return {
@@ -2087,15 +2085,15 @@ if (selectedMws && RWH_BACKEND_DATA.rainfall_m3[selectedMws]) {
 
     const defaultAreaHa = MWS_AGRI_AREA_HA[selectedMws];
     const mwsEdits = customCropAreas[selectedMws] || {};
-    const mwsCwrEdits = customCwrMm[selectedMws] || {}; // Fetch any edited CWR values
+    const mwsCwrEdits = customCwrMm[selectedMws] || {}; 
 
     tbody.innerHTML = CROP_PLANNING_DATA.map((row, idx) => {
       if (filterVal !== "All" && row.season !== filterVal) return "";
 
       const agriAreaHa = (mwsEdits[idx] !== undefined) ? mwsEdits[idx] : defaultAreaHa;
-      const cwrMm = (mwsCwrEdits[idx] !== undefined) ? mwsCwrEdits[idx] : row.cwrMm; // Use the edited CWR or default
+      const cwrMm = (mwsCwrEdits[idx] !== undefined) ? mwsCwrEdits[idx] : row.cwrMm; 
 
-      const cwrM3 = cwrMm * agriAreaHa * 10; // Recalculate everything with dynamic CWR
+      const cwrM3 = cwrMm * agriAreaHa * 10; 
       const availWater = Math.round(lastSeasonalDemands[row.seasonKey] || 0);
       const isDeficit = cwrM3 > availWater;
       const balanceText = isDeficit ? "Deficit" : "Surplus";
@@ -2613,7 +2611,7 @@ function openOptimizationModal() {
     return;
   }
   document.getElementById('optimizationModal').style.display = 'flex';
-  document.getElementById('opt-season-select').value = "Rabi"; // Default to Rabi
+  document.getElementById('opt-season-select').value = "Rabi"; 
   renderOptimizationTable();
 }
 
@@ -2858,7 +2856,7 @@ window.addEventListener('click', function(e) {
               generateLabels: (chart) => {
                 return chart.data.datasets.map((dataset, i) => ({
                   text: dataset.label,
-                  fillStyle: dataset.borderColor, // Forces solid fill inside the legend box
+                  fillStyle: dataset.borderColor, 
                   strokeStyle: dataset.borderColor,
                   hidden: !chart.isDatasetVisible(i),
                   datasetIndex: i
@@ -3037,7 +3035,7 @@ window.addEventListener('click', function(e) {
       let currentTrend = charts.surfTrend.data.datasets[0].data;
       
       for (let i = 0; i < 12; i++) {
-        //Formula for reference: L * W * (D - 0.25 - Monthly Loss)
+        //Formula we have used: L * W * (D - 0.25 - Monthly Loss)
         let monthlyEffectiveDepth = Math.max(0, d - FACTOR_CONSTANT - MONTHLY_DEPTH_LOSS[i]);
         let monthlyVol = Math.round(l * w * monthlyEffectiveDepth);
         
@@ -3323,33 +3321,6 @@ window.addEventListener('click', function(e) {
   }
 
   document.querySelectorAll('.calc-input').forEach(i => i.oninput = calculate);
-
-  let inactivityTimer;
-  const INACTIVITY_LIMIT = 2 * 60 * 60 * 1000;
-
-  function resetInactivityTimer() {
-    clearTimeout(inactivityTimer);
-    inactivityTimer = setTimeout(forceBasicAuthLogout, INACTIVITY_LIMIT);
-  }
-
-  function forceBasicAuthLogout() {
-
-    let xhr = new XMLHttpRequest();
-    xhr.open("GET", window.location.href, true, "logout_user", "wrong_password");
-    xhr.send();
-    
-    xhr.onreadystatechange = function() {
-      if (xhr.readyState == 4) {
-        window.location.reload(); 
-      }
-    };
-  }
-
-  ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
-    document.addEventListener(evt, resetInactivityTimer, true);
-  });
-
-  resetInactivityTimer();   
   initCharts();
   calculate();
   updateRWHSection("");
